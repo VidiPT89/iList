@@ -44,6 +44,8 @@ struct EmailAuthView: View {
                             .autocorrectionDisabled()
                         SecureField("login.email.password", text: $password)
                             .textContentType(mode == .signUp ? .newPassword : .password)
+                            .submitLabel(.go)
+                            .onSubmit { if canSubmit { submit() } }
                     } footer: {
                         if mode == .signUp { Text("login.email.passwordHint") }
                     }

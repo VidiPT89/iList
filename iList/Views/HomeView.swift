@@ -65,7 +65,7 @@ struct HomeView: View {
             ItemEditorView(item: item) { listVM.update(item, to: $0) }
         }
         .sheet(isPresented: $showSettings) {
-            SettingsView().environmentObject(session)
+            SettingsView().sheetSessionAlerts(session).environmentObject(session)
         }
         .sheet(isPresented: $showFinishTrip) {
             FinishTripView(shopVM: shopVM, listVM: listVM, accentColor: accent).environmentObject(session)
@@ -79,7 +79,7 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showShopping) {
             ShoppingModeView(listVM: listVM, shopVM: shopVM, accentColor: accent).environmentObject(session)
         }
-        .messageAlert(listVM.errorMessage) { listVM.errorMessage = nil }
+        .messageAlert(listVM.errorMessage, enabled: !hasSheetOpen) { listVM.errorMessage = nil }
         .task(id: household.id) {
             selectedCategory = nil
             let shopModel = shopVM
@@ -92,6 +92,11 @@ struct HomeView: View {
             // Ao voltar à app, os outros podem ter mexido na lista.
             if phase == .active, old != .active { Task { await refresh() } }
         }
+    }
+
+    /// Com uma folha aberta, o aviso espera que ela feche (o modo loja mostra-o ele próprio).
+    private var hasSheetOpen: Bool {
+        showCatalog || showFinishTrip || showExpenses || showStores || showSettings || showShopping || editing != nil
     }
 
     private func refresh() async {

@@ -14,6 +14,14 @@ final class ShopTests: XCTestCase {
         Trip(id: UUID(), totalCents: cents, paidBy: payer, itemCount: 1, settled: settled, finishedAt: now)
     }
 
+    /// O servidor só encontra `finish_trip` com os quatro parâmetros, mesmo vazios.
+    func testFinishTripSendsEmptyFieldsAsNull() throws {
+        let params = FinishTripParams(householdId: UUID(), storeName: nil, totalCents: nil, paidBy: nil)
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(params)) as? [String: Any]
+        XCTAssertEqual(json?.count, 4)
+        XCTAssertTrue(json?["p_store_name"] is NSNull)
+    }
+
     func testRestock() {
         let due = Restock.suggestions(from: bought("Leite", daysAgo: [7, 14, 21]), excluding: [], now: now)
         XCTAssertEqual(due.map(\.name), ["Leite"])

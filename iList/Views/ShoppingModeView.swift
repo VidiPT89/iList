@@ -38,6 +38,7 @@ struct ShoppingModeView: View {
             }
         }
         .tint(accentColor)
+        .messageAlert(listVM.errorMessage, enabled: !showFinish) { listVM.errorMessage = nil }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }

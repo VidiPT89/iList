@@ -43,6 +43,7 @@ final class ListViewModel: ObservableObject {
     private var remoteTask: Task<Void, Never>?
     private var flushTask: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
+    private var retryIsSlow = false
     private var pathMonitor: NWPathMonitor?
     private var hadNetwork = true
 
@@ -318,8 +319,15 @@ final class ListViewModel: ObservableObject {
     func announceShopChange() async { await realtime?.notifyShopChanged() }
 
     /// `slow`: a lista funciona, só falta o tempo real. Não vale a pena insistir tanto.
-    private func scheduleRetry(slow: Bool = false) {
-        guard retryTask == nil, userId != nil else { return }
+    func scheduleRetry(slow: Bool = false) {
+        guard userId != nil else { return }
+        // Ao cair a rede, o tempo real é o primeiro a dar por isso: a espera longa dele não pode
+        // atrasar o envio das alterações.
+        if retryTask != nil {
+            guard retryIsSlow, !slow else { return }
+            retryTask?.cancel()
+        }
+        retryIsSlow = slow
         let delay = slow ? retryDelay * 4 : retryDelay
         retryTask = Task { [weak self] in
             try? await Task.sleep(for: delay)

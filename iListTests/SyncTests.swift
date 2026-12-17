@@ -245,6 +245,20 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(vm.items.map(\.name), ["Leite"])
     }
 
+    /// A queda do tempo real marca uma tentativa demorada; uma alteração por enviar não espera por ela.
+    func testSlowRetryDoesNotDelayPendingChanges() async throws {
+        let backend = MemoryItemBackend()
+        let vm = makeVM(backend, retry: .milliseconds(300))
+        await open(vm)
+        vm.scheduleRetry(slow: true)
+        await backend.fail(with: offline)
+        vm.add(ItemFields(name: "Pão", category: .padaria), addedByName: nil)
+        await vm.flush()
+        await backend.fail(with: nil)
+        try await Task.sleep(for: .milliseconds(700))
+        XCTAssertEqual(vm.pendingCount, 0)
+    }
+
     func testCloseForgetsListSoShortcutsDoNotUseIt() async {
         let vm = makeVM(MemoryItemBackend(items: [item("Leite")]))
         await open(vm)

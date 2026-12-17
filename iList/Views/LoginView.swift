@@ -74,7 +74,7 @@ struct LoginView: View {
             }
         }
         .sheet(isPresented: $showEmail) {
-            EmailAuthView().environmentObject(session)
+            EmailAuthView().sheetSessionAlerts(session).environmentObject(session)
         }
     }
 

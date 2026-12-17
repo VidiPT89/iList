@@ -23,6 +23,8 @@ final class SessionViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var infoMessage: String?
     @Published var confirmLosingChanges = false
+    /// Há uma folha aberta que mostra os avisos da sessão (ver `sheetSessionAlerts`).
+    @Published var sheetShowsAlerts = false
     /// O utilizador abriu o link de recuperação: tem de escolher uma password nova.
     @Published var needsNewPassword = false
 
@@ -122,6 +124,7 @@ final class SessionViewModel: ObservableObject {
         currentHousehold = nil
         members = []
         isLocked = false
+        sheetShowsAlerts = false
         phase = .signedOut
         listVM.reset(keepingPending: keepingPending)
         WidgetSnapshot.clear()

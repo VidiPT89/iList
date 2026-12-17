@@ -24,7 +24,6 @@ struct iListApp: App {
             .environmentObject(session)
             .animation(.easeOut(duration: 0.35), value: showSplash)
             .animation(.easeOut(duration: 0.3), value: session.phase)
-            .environment(\.locale, Locale(identifier: languagePreference))
             .onOpenURL { url in
                 Task { await session.handle(url: url) }
             }
@@ -39,9 +38,9 @@ struct iListApp: App {
                 default: break
                 }
             }
-            .sessionAlerts(session, enabled: !showsLock)
+            .sessionAlerts(session, enabled: !showsLock && !session.sheetShowsAlerts)
             .sheet(isPresented: $session.needsNewPassword) {
-                NewPasswordView().environmentObject(session)
+                NewPasswordView().sheetSessionAlerts(session).environmentObject(session)
             }
             .onAppear {
                 applyColorScheme(colorSchemePreference)
@@ -54,6 +53,8 @@ struct iListApp: App {
                 AppLockWindow.shared.update(visible: visible, session: session)
             }
             .onChange(of: colorSchemePreference) { _, v in applyColorScheme(v) }
+            // No fim, para os alertas e as folhas acima também seguirem o idioma da app.
+            .environment(\.locale, Locale(identifier: languagePreference))
         }
     }
 
@@ -103,6 +104,13 @@ extension View {
         )) {
             Button("OK", role: .cancel) {}
         }
+    }
+
+    /// Para as folhas: um alerta pedido pelo ecrã de baixo fechava-as, e perdia-se o que lá estava escrito.
+    func sheetSessionAlerts(_ session: SessionViewModel) -> some View {
+        sessionAlerts(session, enabled: session.sheetShowsAlerts && !session.isLocked)
+            .onAppear { session.sheetShowsAlerts = true }
+            .onDisappear { session.sheetShowsAlerts = false }
     }
 
     /// Erros, avisos e confirmações da sessão. Com a app bloqueada, só a janela do bloqueio os mostra.

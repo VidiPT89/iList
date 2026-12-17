@@ -134,6 +134,7 @@ final class DemoFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Código de convite inválido."].waitForExistence(timeout: 5))
         app.alerts.buttons["OK"].tap()
         XCTAssertTrue(app.staticTexts["Código de convite inválido."].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Entrar noutra lista"].isHittable, "O aviso não pode fechar as Definições")
     }
 
     /// O bloqueio tem de tapar tudo, também as folhas abertas, e não as pode fechar.

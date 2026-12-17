@@ -65,6 +65,30 @@ struct Trip: Codable, Identifiable, Hashable {
     }
 }
 
+/// Parâmetros da RPC `finish_trip`. Os vazios seguem como `null`: se faltarem no pedido, o servidor
+/// não encontra a função e a compra sem loja ou sem valor falha.
+struct FinishTripParams: Encodable {
+    let householdId: UUID
+    let storeName: String?
+    let totalCents: Int?
+    let paidBy: UUID?
+
+    enum CodingKeys: String, CodingKey {
+        case householdId = "p_household_id"
+        case storeName = "p_store_name"
+        case totalCents = "p_total_cents"
+        case paidBy = "p_paid_by"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(householdId, forKey: .householdId)
+        try c.encode(storeName, forKey: .storeName)
+        try c.encode(totalCents, forKey: .totalCents)
+        try c.encode(paidBy, forKey: .paidBy)
+    }
+}
+
 /// Artigo comprado (histórico usado pela reposição).
 struct Purchase: Codable, Hashable {
     let name: String

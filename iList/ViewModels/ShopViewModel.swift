@@ -177,16 +177,9 @@ final class ShopViewModel: ObservableObject {
             return true
         }
         #endif
-        struct Params: Encodable {
-            let p_household_id: UUID
-            let p_store_name: String?
-            let p_total_cents: Int?
-            let p_paid_by: UUID?
-        }
         do {
-            try await supabase.rpc("finish_trip", params: Params(
-                p_household_id: hId, p_store_name: storeName,
-                p_total_cents: totalCents, p_paid_by: paidBy
+            try await supabase.rpc("finish_trip", params: FinishTripParams(
+                householdId: hId, storeName: storeName, totalCents: totalCents, paidBy: paidBy
             )).execute()
             async let t: Void = fetchTrips()
             async let p: Void = fetchPurchases()
