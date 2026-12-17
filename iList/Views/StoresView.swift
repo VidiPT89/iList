@@ -48,6 +48,7 @@ struct StoresView: View {
                     Button("catalog.close") { dismiss() }
                 }
             }
+            .messageAlert(shopVM.errorMessage) { shopVM.errorMessage = nil }
             .sheet(item: $editing) { store in
                 StoreEditorView(shopVM: shopVM, store: store, accentColor: accentColor)
             }
@@ -115,14 +116,14 @@ struct StoreEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") {
                         Task {
-                            await shopVM.saveStore(id: store?.id, name: trimmedName, order: order)
-                            dismiss()
+                            if await shopVM.saveStore(id: store?.id, name: trimmedName, order: order) { dismiss() }
                         }
                     }
                     .disabled(trimmedName.isEmpty)
                     .fontWeight(.semibold)
                 }
             }
+            .messageAlert(shopVM.errorMessage) { shopVM.errorMessage = nil }
         }
     }
 }

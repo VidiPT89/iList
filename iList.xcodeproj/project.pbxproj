@@ -7,24 +7,30 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		035E944C26661438715FD6BB /* MarkBoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FA12823DD26FD11E60C05F2 /* MarkBoughtIntent.swift */; };
+		199F4E700E48D312F0D84CD6 /* CatalogEnglish.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5092838ABEA0AEC7A35BAAB /* CatalogEnglish.swift */; };
+		20394979689C1FD6D1D276ED /* ItemChange.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7007EE2266300A48E1503BD /* ItemChange.swift */; };
+		2CC4B7BE5AF81560FB38357D /* MarkBoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FA12823DD26FD11E60C05F2 /* MarkBoughtIntent.swift */; };
+		339FFEEA19F5CA95959CE3B6 /* QuickAddBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8857C0960BC3B6EA67D476D3 /* QuickAddBar.swift */; };
+		40BB40AAD34A2F7227F4A9E1 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 721290C6489A9ED05CC7D109 /* AppShortcuts.strings */; };
+		5069A1D018D468C7E67EC2DD /* ListIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5515FD4D92E35B7EB78F209A /* ListIntents.swift */; };
+		881286CF082955BF783F0F9C /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D5A725E091BC0BE704820A /* SyncTests.swift */; };
+		93189A32E97CB75EE8A19169 /* QuickAddTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDF74F6C6B222E4207E0D986 /* QuickAddTests.swift */; };
+		A88D0973CBBB99C5806122C0 /* RealtimeSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6E18C407EF6A781DA7947D /* RealtimeSync.swift */; };
 		AA100001000000000000001 /* iListApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200001000000000000001 /* iListApp.swift */; };
 		AA100002000000000000001 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200002000000000000001 /* SplashView.swift */; };
 		AA100004000000000000001 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200004000000000000001 /* HomeView.swift */; };
-		AA100005000000000000001 /* AddItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200005000000000000001 /* AddItemView.swift */; };
+		AA100005000000000000001 /* ItemEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200005000000000000001 /* ItemEditorView.swift */; };
 		AA100006000000000000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200006000000000000001 /* SettingsView.swift */; };
 		AA100008000000000000001 /* ShoppingItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200008000000000000001 /* ShoppingItem.swift */; };
 		AA100009000000000000001 /* Household.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200009000000000000001 /* Household.swift */; };
-		AA100040000000000000001 /* Shop.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200040000000000000001 /* Shop.swift */; };
 		AA100010000000000000001 /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200010000000000000001 /* SupabaseService.swift */; };
 		AA100011000000000000001 /* SessionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200011000000000000001 /* SessionViewModel.swift */; };
 		AA100012000000000000001 /* ListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200012000000000000001 /* ListViewModel.swift */; };
-		AA100041000000000000001 /* ShopViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200041000000000000001 /* ShopViewModel.swift */; };
 		AA100013000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA200013000000000000001 /* Assets.xcassets */; };
 		AA100014000000000000001 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA200014000000000000001 /* Preview Assets.xcassets */; };
 		AA100015000000000000001 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = CC100001000000000000001 /* Supabase */; };
 		AA100016000000000000001 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200016000000000000001 /* LoginView.swift */; };
-		AA100036000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA200036000000000000001 /* PrivacyInfo.xcprivacy */; };
-		BB0007000000000000000000 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0017000000000000000000 /* PrivacyInfo.xcprivacy */; };
 		AA100017000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA200017000000000000001 /* Localizable.strings */; };
 		AA100018000000000000001 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200020000000000000001 /* KeychainService.swift */; };
 		AA100019000000000000001 /* BiometricService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200021000000000000001 /* BiometricService.swift */; };
@@ -35,81 +41,54 @@
 		AA100026000000000000001 /* AppLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200026000000000000001 /* AppLockView.swift */; };
 		AA100027000000000000001 /* PINComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200027000000000000001 /* PINComponents.swift */; };
 		AA100028000000000000001 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200028000000000000001 /* WidgetSnapshot.swift */; };
+		AA100031000000000000001 /* AuthHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200031000000000000001 /* AuthHelpers.swift */; };
+		AA100032000000000000001 /* EmailAuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200032000000000000001 /* EmailAuthView.swift */; };
+		AA100033000000000000001 /* OnboardingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200033000000000000001 /* OnboardingViews.swift */; };
+		AA100034000000000000001 /* ListSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200034000000000000001 /* ListSettingsView.swift */; };
+		AA100036000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA200036000000000000001 /* PrivacyInfo.xcprivacy */; };
+		AA100040000000000000001 /* Shop.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200040000000000000001 /* Shop.swift */; };
+		AA100041000000000000001 /* ShopViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200041000000000000001 /* ShopViewModel.swift */; };
+		AA100042000000000000001 /* ShopViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200042000000000000001 /* ShopViews.swift */; };
+		AA100043000000000000001 /* StoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200043000000000000001 /* StoresView.swift */; };
+		AF02B8D59E138EBDA4CC9747 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE1AE02BCFDAFD94ECFD42FB /* AppLanguage.swift */; };
+		B4B9DFFA979C8B425181B3F5 /* ItemBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBFEA78BA2420AC5E443CD8F /* ItemBackend.swift */; };
+		B9B1E3740CF2DB54A8D6A870 /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C583FDF22F82E77CB39ED3A0 /* DemoMode.swift */; };
 		BB0001000000000000000000 /* iListWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0011000000000000000000 /* iListWidgetBundle.swift */; };
 		BB0002000000000000000000 /* iListWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0012000000000000000000 /* iListWidget.swift */; };
 		BB0003000000000000000000 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200028000000000000001 /* WidgetSnapshot.swift */; };
 		BB0004000000000000000000 /* iListWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BB0016000000000000000000 /* iListWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BB0005000000000000000000 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200024000000000000001 /* AppConfig.swift */; };
-		AA100031000000000000001 /* AuthHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200031000000000000001 /* AuthHelpers.swift */; };
-		AA100032000000000000001 /* EmailAuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200032000000000000001 /* EmailAuthView.swift */; };
-		AA100033000000000000001 /* OnboardingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200033000000000000001 /* OnboardingViews.swift */; };
-		AA100034000000000000001 /* ListSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200034000000000000001 /* ListSettingsView.swift */; };
-		AA100043000000000000001 /* StoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200043000000000000001 /* StoresView.swift */; };
-		AA100042000000000000001 /* ShopViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA200042000000000000001 /* ShopViews.swift */; };
+		BB0007000000000000000000 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0017000000000000000000 /* PrivacyInfo.xcprivacy */; };
+		CC9AA8908DDA58920C90658B /* ShopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70D090FE496C6AF3B52A9305 /* ShopTests.swift */; };
+		CE1F7169DFF57DB4A2A898E0 /* DemoFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03665A04CBCF0E5E3DD56EE1 /* DemoFlowTests.swift */; };
+		D73023DC4C75E4DF204BD0BF /* ShoppingModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC57706AD7109F1659A0AC /* ShoppingModeView.swift */; };
+		D7396EE79879ACACDD7FBE13 /* QuickAdd.swift in Sources */ = {isa = PBXBuildFile; fileRef = E155B11550AD3E259D04E626 /* QuickAdd.swift */; };
+		FC15A3B47A5D7A2C6D9E2AC9 /* LocalCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60FF111EA3532D04511D96DA /* LocalCache.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXFileReference section */
-		AA200001000000000000001 /* iListApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iListApp.swift; sourceTree = "<group>"; };
-		AA200002000000000000001 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
-		AA200004000000000000001 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		AA200005000000000000001 /* AddItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddItemView.swift; sourceTree = "<group>"; };
-		AA200006000000000000001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		AA200008000000000000001 /* ShoppingItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingItem.swift; sourceTree = "<group>"; };
-		AA200009000000000000001 /* Household.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Household.swift; sourceTree = "<group>"; };
-		AA200040000000000000001 /* Shop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shop.swift; sourceTree = "<group>"; };
-		AA200010000000000000001 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
-		AA200011000000000000001 /* SessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViewModel.swift; sourceTree = "<group>"; };
-		AA200012000000000000001 /* ListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListViewModel.swift; sourceTree = "<group>"; };
-		AA200041000000000000001 /* ShopViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopViewModel.swift; sourceTree = "<group>"; };
-		AA200013000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		AA200014000000000000001 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
-		AA200016000000000000001 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
-		AA200018000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
-		AA200019000000000000001 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		AA200020000000000000001 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
-		AA200021000000000000001 /* BiometricService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricService.swift; sourceTree = "<group>"; };
-		AA200022000000000000001 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
-		AA200023000000000000001 /* CatalogData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogData.swift; sourceTree = "<group>"; };
-		AA200024000000000000001 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
-		AA200025000000000000001 /* PINSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PINSetupView.swift; sourceTree = "<group>"; };
-		AA200026000000000000001 /* AppLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockView.swift; sourceTree = "<group>"; };
-		AA200027000000000000001 /* PINComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PINComponents.swift; sourceTree = "<group>"; };
-		AA200099000000000000001 /* iList.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iList.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA200028000000000000001 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
-		BB0011000000000000000000 /* iListWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iListWidgetBundle.swift; sourceTree = "<group>"; };
-		BB0012000000000000000000 /* iListWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iListWidget.swift; sourceTree = "<group>"; };
-		BB0013000000000000000000 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		BB0014000000000000000000 /* iListWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iListWidget.entitlements; sourceTree = "<group>"; };
-		BB0015000000000000000000 /* iList.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iList.entitlements; sourceTree = "<group>"; };
-		BB0016000000000000000000 /* iListWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = iListWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA200031000000000000001 /* AuthHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthHelpers.swift; sourceTree = "<group>"; };
-		AA200032000000000000001 /* EmailAuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthView.swift; sourceTree = "<group>"; };
-		AA200033000000000000001 /* OnboardingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViews.swift; sourceTree = "<group>"; };
-		AA200034000000000000001 /* ListSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListSettingsView.swift; sourceTree = "<group>"; };
-		AA200043000000000000001 /* StoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoresView.swift; sourceTree = "<group>"; };
-		AA200042000000000000001 /* ShopViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopViews.swift; sourceTree = "<group>"; };
-		AA200035000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		AA200036000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		BB0017000000000000000000 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-/* End PBXFileReference section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		AA300001000000000000001 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				AA100015000000000000001 /* Supabase in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
+/* Begin PBXContainerItemProxy section */
+		BB0041000000000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA000001000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB0031000000000000000000;
+			remoteInfo = iListWidgetExtension;
 		};
-		BB0061000000000000000000 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
+		C3F1F91D5243F566F3D9EA8B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA000001000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA500001000000000000001;
+			remoteInfo = iList;
 		};
-/* End PBXFrameworksBuildPhase section */
+		D620C2DB74329BFFB92EA2FF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA000001000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA500001000000000000001;
+			remoteInfo = iList;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		BB0051000000000000000000 /* Embed Foundation Extensions */ = {
@@ -125,13 +104,132 @@
 		};
 /* End PBXCopyFilesBuildPhase section */
 
+/* Begin PBXFileReference section */
+		03665A04CBCF0E5E3DD56EE1 /* DemoFlowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoFlowTests.swift; sourceTree = "<group>"; };
+		0E2DA1EFA249489D53EDEA0C /* pt-PT */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		0FA12823DD26FD11E60C05F2 /* MarkBoughtIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkBoughtIntent.swift; sourceTree = "<group>"; };
+		2DAC57706AD7109F1659A0AC /* ShoppingModeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingModeView.swift; sourceTree = "<group>"; };
+		5515FD4D92E35B7EB78F209A /* ListIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListIntents.swift; sourceTree = "<group>"; };
+		60FF111EA3532D04511D96DA /* LocalCache.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LocalCache.swift; sourceTree = "<group>"; };
+		70D090FE496C6AF3B52A9305 /* ShopTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShopTests.swift; sourceTree = "<group>"; };
+		81CB0476F6F8F2CFBF304BF5 /* iListUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iListUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8857C0960BC3B6EA67D476D3 /* QuickAddBar.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickAddBar.swift; sourceTree = "<group>"; };
+		9C6E18C407EF6A781DA7947D /* RealtimeSync.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RealtimeSync.swift; sourceTree = "<group>"; };
+		A3246E4D6161C4E39BCAA785 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		AA200001000000000000001 /* iListApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iListApp.swift; sourceTree = "<group>"; };
+		AA200002000000000000001 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		AA200004000000000000001 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA200005000000000000001 /* ItemEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditorView.swift; sourceTree = "<group>"; };
+		AA200006000000000000001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AA200008000000000000001 /* ShoppingItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingItem.swift; sourceTree = "<group>"; };
+		AA200009000000000000001 /* Household.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Household.swift; sourceTree = "<group>"; };
+		AA200010000000000000001 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
+		AA200011000000000000001 /* SessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViewModel.swift; sourceTree = "<group>"; };
+		AA200012000000000000001 /* ListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListViewModel.swift; sourceTree = "<group>"; };
+		AA200013000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA200014000000000000001 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		AA200016000000000000001 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		AA200018000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		AA200019000000000000001 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		AA200020000000000000001 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
+		AA200021000000000000001 /* BiometricService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricService.swift; sourceTree = "<group>"; };
+		AA200022000000000000001 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
+		AA200023000000000000001 /* CatalogData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogData.swift; sourceTree = "<group>"; };
+		AA200024000000000000001 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		AA200025000000000000001 /* PINSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PINSetupView.swift; sourceTree = "<group>"; };
+		AA200026000000000000001 /* AppLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockView.swift; sourceTree = "<group>"; };
+		AA200027000000000000001 /* PINComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PINComponents.swift; sourceTree = "<group>"; };
+		AA200028000000000000001 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		AA200031000000000000001 /* AuthHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthHelpers.swift; sourceTree = "<group>"; };
+		AA200032000000000000001 /* EmailAuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthView.swift; sourceTree = "<group>"; };
+		AA200033000000000000001 /* OnboardingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViews.swift; sourceTree = "<group>"; };
+		AA200034000000000000001 /* ListSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListSettingsView.swift; sourceTree = "<group>"; };
+		AA200035000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA200036000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AA200040000000000000001 /* Shop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shop.swift; sourceTree = "<group>"; };
+		AA200041000000000000001 /* ShopViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopViewModel.swift; sourceTree = "<group>"; };
+		AA200042000000000000001 /* ShopViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopViews.swift; sourceTree = "<group>"; };
+		AA200043000000000000001 /* StoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoresView.swift; sourceTree = "<group>"; };
+		AA200099000000000000001 /* iList.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iList.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2E02EF2A89FFDF18EA511F7 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		B7007EE2266300A48E1503BD /* ItemChange.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ItemChange.swift; sourceTree = "<group>"; };
+		BB0011000000000000000000 /* iListWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iListWidgetBundle.swift; sourceTree = "<group>"; };
+		BB0012000000000000000000 /* iListWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iListWidget.swift; sourceTree = "<group>"; };
+		BB0013000000000000000000 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BB0014000000000000000000 /* iListWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iListWidget.entitlements; sourceTree = "<group>"; };
+		BB0015000000000000000000 /* iList.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iList.entitlements; sourceTree = "<group>"; };
+		BB0016000000000000000000 /* iListWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = iListWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0017000000000000000000 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		BDF74F6C6B222E4207E0D986 /* QuickAddTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickAddTests.swift; sourceTree = "<group>"; };
+		C583FDF22F82E77CB39ED3A0 /* DemoMode.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoMode.swift; sourceTree = "<group>"; };
+		D4BBCDCFC6C46B8E1BFD7B67 /* iListTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iListTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5D5A725E091BC0BE704820A /* SyncTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SyncTests.swift; sourceTree = "<group>"; };
+		DE1AE02BCFDAFD94ECFD42FB /* AppLanguage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		E155B11550AD3E259D04E626 /* QuickAdd.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickAdd.swift; sourceTree = "<group>"; };
+		E5092838ABEA0AEC7A35BAAB /* CatalogEnglish.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CatalogEnglish.swift; sourceTree = "<group>"; };
+		EBFEA78BA2420AC5E443CD8F /* ItemBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ItemBackend.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		936362799317D204DA81C322 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA300001000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA100015000000000000001 /* Supabase in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB0061000000000000000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8B47B5EE458B4D14C654192 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
+		231C52AA979F759AD403ED3A /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				5515FD4D92E35B7EB78F209A /* ListIntents.swift */,
+				0FA12823DD26FD11E60C05F2 /* MarkBoughtIntent.swift */,
+			);
+			name = Intents;
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		8969CA567F81D5DEB306DB15 /* iListUITests */ = {
+			isa = PBXGroup;
+			children = (
+				03665A04CBCF0E5E3DD56EE1 /* DemoFlowTests.swift */,
+			);
+			name = iListUITests;
+			path = iListUITests;
+			sourceTree = "<group>";
+		};
 		AA400000000000000000001 = {
 			isa = PBXGroup;
 			children = (
 				AA400001000000000000001 /* iList */,
 				BB0021000000000000000000 /* iListWidget */,
 				AA400099000000000000001 /* Products */,
+				B33491848D5BE3D6380AE9C2 /* iListTests */,
+				8969CA567F81D5DEB306DB15 /* iListUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -149,20 +247,10 @@
 				AA200035000000000000001 /* Info.plist */,
 				AA200036000000000000001 /* PrivacyInfo.xcprivacy */,
 				AA400050000000000000001 /* Preview Content */,
+				231C52AA979F759AD403ED3A /* Intents */,
+				721290C6489A9ED05CC7D109 /* AppShortcuts.strings */,
 			);
 			path = iList;
-			sourceTree = "<group>";
-		};
-		BB0021000000000000000000 /* iListWidget */ = {
-			isa = PBXGroup;
-			children = (
-				BB0011000000000000000000 /* iListWidgetBundle.swift */,
-				BB0012000000000000000000 /* iListWidget.swift */,
-				BB0013000000000000000000 /* Info.plist */,
-				BB0014000000000000000000 /* iListWidget.entitlements */,
-				BB0017000000000000000000 /* PrivacyInfo.xcprivacy */,
-			);
-			path = iListWidget;
 			sourceTree = "<group>";
 		};
 		AA400010000000000000001 /* Views */ = {
@@ -179,9 +267,11 @@
 				AA200026000000000000001 /* AppLockView.swift */,
 				AA200027000000000000001 /* PINComponents.swift */,
 				AA200004000000000000001 /* HomeView.swift */,
-				AA200005000000000000001 /* AddItemView.swift */,
+				AA200005000000000000001 /* ItemEditorView.swift */,
 				AA200006000000000000001 /* SettingsView.swift */,
 				AA200022000000000000001 /* CatalogView.swift */,
+				8857C0960BC3B6EA67D476D3 /* QuickAddBar.swift */,
+				2DAC57706AD7109F1659A0AC /* ShoppingModeView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -205,6 +295,9 @@
 				AA200023000000000000001 /* CatalogData.swift */,
 				AA200024000000000000001 /* AppConfig.swift */,
 				AA200028000000000000001 /* WidgetSnapshot.swift */,
+				B7007EE2266300A48E1503BD /* ItemChange.swift */,
+				E155B11550AD3E259D04E626 /* QuickAdd.swift */,
+				E5092838ABEA0AEC7A35BAAB /* CatalogEnglish.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -216,6 +309,11 @@
 				AA200010000000000000001 /* SupabaseService.swift */,
 				AA200020000000000000001 /* KeychainService.swift */,
 				AA200021000000000000001 /* BiometricService.swift */,
+				DE1AE02BCFDAFD94ECFD42FB /* AppLanguage.swift */,
+				C583FDF22F82E77CB39ED3A0 /* DemoMode.swift */,
+				EBFEA78BA2420AC5E443CD8F /* ItemBackend.swift */,
+				60FF111EA3532D04511D96DA /* LocalCache.swift */,
+				9C6E18C407EF6A781DA7947D /* RealtimeSync.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -233,13 +331,74 @@
 			children = (
 				AA200099000000000000001 /* iList.app */,
 				BB0016000000000000000000 /* iListWidgetExtension.appex */,
+				D4BBCDCFC6C46B8E1BFD7B67 /* iListTests.xctest */,
+				81CB0476F6F8F2CFBF304BF5 /* iListUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B33491848D5BE3D6380AE9C2 /* iListTests */ = {
+			isa = PBXGroup;
+			children = (
+				D5D5A725E091BC0BE704820A /* SyncTests.swift */,
+				BDF74F6C6B222E4207E0D986 /* QuickAddTests.swift */,
+				70D090FE496C6AF3B52A9305 /* ShopTests.swift */,
+			);
+			name = iListTests;
+			path = iListTests;
+			sourceTree = "<group>";
+		};
+		BB0021000000000000000000 /* iListWidget */ = {
+			isa = PBXGroup;
+			children = (
+				BB0011000000000000000000 /* iListWidgetBundle.swift */,
+				BB0012000000000000000000 /* iListWidget.swift */,
+				BB0013000000000000000000 /* Info.plist */,
+				BB0014000000000000000000 /* iListWidget.entitlements */,
+				BB0017000000000000000000 /* PrivacyInfo.xcprivacy */,
+			);
+			path = iListWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		512F1DCADA761AE8113E2442 /* iListUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 09D604D83B6662EF6C614DCE /* Build configuration list for PBXNativeTarget "iListUITests" */;
+			buildPhases = (
+				BFC316873491BE37D9BD5A1C /* Sources */,
+				936362799317D204DA81C322 /* Frameworks */,
+				81582C72D57923F943C5BEFD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E99633FBA4FAB72932D8D1A0 /* PBXTargetDependency */,
+			);
+			name = iListUITests;
+			productName = iListUITests;
+			productReference = 81CB0476F6F8F2CFBF304BF5 /* iListUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A4CA45FD52E09DAD4A745503 /* iListTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 46BC1329D18C761E86376A7E /* Build configuration list for PBXNativeTarget "iListTests" */;
+			buildPhases = (
+				E2535C9C1DE0A74157854244 /* Sources */,
+				F8B47B5EE458B4D14C654192 /* Frameworks */,
+				442D3742DA440955B0B28FC1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				782D4BBB188F43DF057DD762 /* PBXTargetDependency */,
+			);
+			name = iListTests;
+			productName = iListTests;
+			productReference = D4BBCDCFC6C46B8E1BFD7B67 /* iListTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		AA500001000000000000001 /* iList */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AA600002000000000000001 /* Build configuration list for PBXNativeTarget "iList" */;
@@ -281,16 +440,6 @@
 		};
 /* End PBXNativeTarget section */
 
-/* Begin PBXContainerItemProxy section */
-		BB0041000000000000000000 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = AA000001000000000000001 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = BB0031000000000000000000;
-			remoteInfo = iListWidgetExtension;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXProject section */
 		AA000001000000000000001 /* Project object */ = {
 			isa = PBXProject;
@@ -299,6 +448,12 @@
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
+					512F1DCADA761AE8113E2442 = {
+						TestTargetID = AA500001000000000000001;
+					};
+					A4CA45FD52E09DAD4A745503 = {
+						TestTargetID = AA500001000000000000001;
+					};
 					AA500001000000000000001 = {
 						CreatedOnToolsVersion = 15.0;
 					};
@@ -326,11 +481,27 @@
 			targets = (
 				AA500001000000000000001 /* iList */,
 				BB0031000000000000000000 /* iListWidgetExtension */,
+				A4CA45FD52E09DAD4A745503 /* iListTests */,
+				512F1DCADA761AE8113E2442 /* iListUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		442D3742DA440955B0B28FC1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		81582C72D57923F943C5BEFD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA300003000000000000001 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -339,6 +510,7 @@
 				AA100013000000000000001 /* Assets.xcassets in Resources */,
 				AA100017000000000000001 /* Localizable.strings in Resources */,
 				AA100036000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+				40BB40AAD34A2F7227F4A9E1 /* AppShortcuts.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -366,7 +538,7 @@
 				AA100001000000000000001 /* iListApp.swift in Sources */,
 				AA100002000000000000001 /* SplashView.swift in Sources */,
 				AA100004000000000000001 /* HomeView.swift in Sources */,
-				AA100005000000000000001 /* AddItemView.swift in Sources */,
+				AA100005000000000000001 /* ItemEditorView.swift in Sources */,
 				AA100006000000000000001 /* SettingsView.swift in Sources */,
 				AA100008000000000000001 /* ShoppingItem.swift in Sources */,
 				AA100009000000000000001 /* Household.swift in Sources */,
@@ -385,6 +557,18 @@
 				AA100026000000000000001 /* AppLockView.swift in Sources */,
 				AA100027000000000000001 /* PINComponents.swift in Sources */,
 				AA100028000000000000001 /* WidgetSnapshot.swift in Sources */,
+				20394979689C1FD6D1D276ED /* ItemChange.swift in Sources */,
+				D7396EE79879ACACDD7FBE13 /* QuickAdd.swift in Sources */,
+				199F4E700E48D312F0D84CD6 /* CatalogEnglish.swift in Sources */,
+				AF02B8D59E138EBDA4CC9747 /* AppLanguage.swift in Sources */,
+				B9B1E3740CF2DB54A8D6A870 /* DemoMode.swift in Sources */,
+				B4B9DFFA979C8B425181B3F5 /* ItemBackend.swift in Sources */,
+				FC15A3B47A5D7A2C6D9E2AC9 /* LocalCache.swift in Sources */,
+				A88D0973CBBB99C5806122C0 /* RealtimeSync.swift in Sources */,
+				339FFEEA19F5CA95959CE3B6 /* QuickAddBar.swift in Sources */,
+				D73023DC4C75E4DF204BD0BF /* ShoppingModeView.swift in Sources */,
+				5069A1D018D468C7E67EC2DD /* ListIntents.swift in Sources */,
+				035E944C26661438715FD6BB /* MarkBoughtIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -396,20 +580,60 @@
 				BB0002000000000000000000 /* iListWidget.swift in Sources */,
 				BB0003000000000000000000 /* WidgetSnapshot.swift in Sources */,
 				BB0005000000000000000000 /* AppConfig.swift in Sources */,
+				2CC4B7BE5AF81560FB38357D /* MarkBoughtIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BFC316873491BE37D9BD5A1C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE1F7169DFF57DB4A2A898E0 /* DemoFlowTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2535C9C1DE0A74157854244 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				881286CF082955BF783F0F9C /* SyncTests.swift in Sources */,
+				93189A32E97CB75EE8A19169 /* QuickAddTests.swift in Sources */,
+				CC9AA8908DDA58920C90658B /* ShopTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		782D4BBB188F43DF057DD762 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = iList;
+			target = AA500001000000000000001 /* iList */;
+			targetProxy = D620C2DB74329BFFB92EA2FF /* PBXContainerItemProxy */;
+		};
 		BB0042000000000000000000 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = BB0031000000000000000000 /* iListWidgetExtension */;
 			targetProxy = BB0041000000000000000000 /* PBXContainerItemProxy */;
 		};
+		E99633FBA4FAB72932D8D1A0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = iList;
+			target = AA500001000000000000001 /* iList */;
+			targetProxy = C3F1F91D5243F566F3D9EA8B /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		721290C6489A9ED05CC7D109 /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A3246E4D6161C4E39BCAA785 /* en */,
+				0E2DA1EFA249489D53EDEA0C /* pt-PT */,
+			);
+			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
 		AA200017000000000000001 /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -422,6 +646,78 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		02DA672B46C7AA815F60F03F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iListTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iList.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/iList";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1598D42278B7A0229AE319F3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iListUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iList;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		96ADC2072220E79DC7BB4A5D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iListTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iList.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/iList";
+			};
+			name = Debug;
+		};
+		A9FCD4ED307AD29933EC9188 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iListUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iList;
+			};
+			name = Debug;
+		};
 		AA700001000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -550,13 +846,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iList/iList.entitlements;
-				INFOPLIST_FILE = iList/Info.plist;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = iList/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Usa o Face ID para entrares na tua conta de forma rápida e segura.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -569,7 +865,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iList;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -587,13 +883,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iList/iList.entitlements;
-				INFOPLIST_FILE = iList/Info.plist;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = iList/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Usa o Face ID para entrares na tua conta de forma rápida e segura.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -606,7 +902,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iList;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -624,7 +920,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iListWidget/iListWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = S769436W24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = iListWidget/Info.plist;
@@ -635,12 +931,13 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iList.iListWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -653,7 +950,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = iListWidget/iListWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = S769436W24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = iListWidget/Info.plist;
@@ -664,12 +961,13 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.davidarsenio.iList.iListWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -679,6 +977,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		09D604D83B6662EF6C614DCE /* Build configuration list for PBXNativeTarget "iListUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1598D42278B7A0229AE319F3 /* Release */,
+				A9FCD4ED307AD29933EC9188 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		46BC1329D18C761E86376A7E /* Build configuration list for PBXNativeTarget "iListTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02DA672B46C7AA815F60F03F /* Release */,
+				96ADC2072220E79DC7BB4A5D /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		AA600001000000000000001 /* Build configuration list for PBXProject "iList" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

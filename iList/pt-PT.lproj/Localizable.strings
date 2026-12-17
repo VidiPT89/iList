@@ -29,14 +29,12 @@
 
 /* Home */
 "home.empty.title" = "Lista vazia";
-"home.empty.subtitle" = "Toca em + para adicionar o primeiro item";
+"home.empty.subtitle" = "Escreve em baixo o primeiro artigo, ou abre o catálogo";
 "home.section.tobuy" = "Por comprar";
 "home.section.incart" = "No carrinho";
 "home.all" = "Tudo";
-"home.syncFailed" = "Sem ligação — as alterações podem não ter sido sincronizadas";
 
 /* Add Item */
-"item.new" = "Novo item";
 "item.product" = "Produto";
 "item.product.placeholder" = "Nome do produto";
 "item.category" = "Categoria";
@@ -132,6 +130,7 @@
 "settings.list.invite" = "Convidar";
 "settings.list.newCode" = "Gerar código novo";
 "settings.list.new" = "Nova lista";
+"settings.list.rename" = "Mudar o nome da lista";
 "settings.list.join" = "Entrar noutra lista";
 "settings.list.leave" = "Sair da lista";
 "settings.list.leaveAction" = "Sair";
@@ -212,3 +211,41 @@
 /* Reposição */
 "restock.title" = "Deve estar a acabar";
 "restock.every" = "costuma ser a cada %d dias";
+
+/* Versão 1.1 */
+"home.loading" = "A carregar…";
+"home.offline" = "Sem ligação. Estás a ver a lista guardada no telemóvel.";
+"home.offline.pending" = "Sem ligação. %d alterações por enviar, seguem assim que houver rede.";
+"home.offline.pending.one" = "Sem ligação. 1 alteração por enviar, segue assim que houver rede.";
+"home.deleted" = "\"%@\" apagado";
+"action.undo" = "Anular";
+"item.edit" = "Editar";
+"unit.piece" = "un.";
+"quickadd.placeholder" = "Ex: 2 kg batatas, leite";
+"quickadd.already" = "Já na lista: %@";
+"shopping.title" = "Modo loja";
+"shopping.progress" = "%d de %d no carrinho";
+"shopping.done" = "Está tudo no carrinho!";
+"unreachable.title" = "Sem ligação";
+"unreachable.subtitle" = "Na primeira vez neste telemóvel, a app precisa de rede para ir buscar as tuas listas.";
+"error.rejected" = "Uma alteração não foi aceite e foi desfeita. Pode ter sido apagada por outra pessoa, ou já não pertences a esta lista.";
+"trip.cartCount.one" = "1 artigo no carrinho";
+"trip.items.one" = "1 artigo";
+"restock.every.one" = "costuma ser todos os dias";
+"intent.add.title" = "Juntar à lista";
+"intent.add.description" = "Junta um ou mais artigos à tua lista de compras.";
+"intent.add.items" = "Artigos";
+"intent.add.question" = "O que queres juntar?";
+"intent.add.summary %@" = "Juntar %@ à lista";
+"intent.add.done" = "Juntei à lista: %@.";
+"intent.add.nothing" = "Não percebi o que juntar.";
+"intent.noList" = "Abre primeiro o iList e entra numa lista.";
+"intent.missing.title" = "O que falta comprar";
+"intent.missing.description" = "Diz o que está por comprar na tua lista.";
+"intent.missing.none" = "Não falta nada, está tudo comprado.";
+"intent.missing.some" = "Falta comprar: %@.";
+"intent.bought.title" = "Marcar como comprado";
+"intent.bought.item" = "Artigo";
+"catalog.clear" = "Limpar pesquisa";
+"signout.pending.title" = "Há alterações por enviar";
+"signout.pending.message" = "Este telemóvel tem alterações que ainda não seguiram por falta de rede. Se saíres agora, perdem-se.";

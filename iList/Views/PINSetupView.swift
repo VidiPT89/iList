@@ -26,6 +26,7 @@ struct PINSetupView: View {
                             .padding(11)
                             .background(Circle().fill(.white.opacity(0.08)))
                     }
+                    .accessibilityLabel(Text("action.cancel"))
                     .padding(.leading, 20).padding(.top, 16)
                     Spacer()
                 }
@@ -106,7 +107,7 @@ struct PINSetupView: View {
             PINDotsView(count: pinLen, filled: pinInput.count)
                 .modifier(ShakeEffect(trigger: shake))
 
-            PINPadView(accentColor: accentColor) { handleSetupKey($0, isConfirm: isConfirm) }
+            PINPadView { handleSetupKey($0, isConfirm: isConfirm) }
 
             Spacer()
         }
@@ -124,7 +125,6 @@ struct PINSetupView: View {
             if isConfirm {
                 if pinInput == pinFirst {
                     KeychainService.shared.savePIN(pinFirst)
-                    KeychainService.shared.setPINLength(pinLen)
                     withAnimation { step = .biometric }
                 } else {
                     UINotificationFeedbackGenerator().notificationOccurred(.error)

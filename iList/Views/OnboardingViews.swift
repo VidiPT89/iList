@@ -71,6 +71,24 @@ struct HouseholdSetupView: View {
     }
 }
 
+// MARK: - Sem rede e sem dados guardados
+struct UnreachableView: View {
+    @EnvironmentObject var session: SessionViewModel
+    @State private var retrying = false
+
+    var body: some View {
+        OnboardingScaffold(icon: "wifi.slash", title: "unreachable.title", subtitle: "unreachable.subtitle") {
+            primaryButton("pin.retry", disabled: retrying) {
+                retrying = true
+                Task { await session.refresh(); retrying = false }
+            }
+            Button("settings.signOut") { Task { await session.signOut() } }
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.4))
+        }
+    }
+}
+
 // MARK: - Estrutura comum
 struct OnboardingScaffold<Content: View>: View {
     @EnvironmentObject var session: SessionViewModel

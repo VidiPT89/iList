@@ -1,7 +1,7 @@
 import LocalAuthentication
 import SwiftUI
 
-class BiometricService {
+final class BiometricService {
     static let shared = BiometricService()
     private init() {}
 

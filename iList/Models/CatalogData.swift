@@ -8,9 +8,14 @@ extension String {
 }
 
 struct CatalogItem: Identifiable, Hashable {
-    let id   = UUID()
+    /// Nome em português: também identifica o produto.
     let name: String
     let category: ItemCategory
+
+    var id: String { name }
+    var englishName: String { CatalogEnglish.names[name] ?? name }
+    /// Nome no idioma escolhido na app.
+    var displayName: String { AppLanguage.isEnglish ? englishName : name }
 }
 
 enum CatalogData {
@@ -305,6 +310,70 @@ enum CatalogData {
         "Detergente louça à mão", "Postal", "Saco de compras reutilizável",
         "Rede para fruta", "Etiqueta para malas", "Vela de aniversário"
     )
+
+    // MARK: Pesquisa
+    private struct Entry {
+        let item: CatalogItem
+        let keys: [String]
+        let words: [[String]]
+    }
+
+    private static let index: [Entry] = all.map { item in
+        let names = [item.name, item.englishName]
+        return Entry(item: item, keys: names.map(\.searchNormalized), words: names.map(words))
+    }
+
+    private static let byKey: [String: CatalogItem] = Dictionary(
+        index.flatMap { entry in entry.keys.map { ($0, entry.item) } }, uniquingKeysWith: { first, _ in first }
+    )
+
+    /// Produtos que contêm o texto, em qualquer dos idiomas. Sem texto, devolve todos.
+    static func search(_ text: String) -> [CatalogItem] {
+        let query = text.trimmingCharacters(in: .whitespaces).searchNormalized
+        guard !query.isEmpty else { return all }
+        return index.filter { $0.keys.contains { $0.contains(query) } }.map(\.item)
+    }
+
+    /// Sugestões enquanto se escreve: primeiro os nomes que começam pelo texto.
+    static func suggestions(_ text: String, limit: Int = 6) -> [CatalogItem] {
+        let query = text.trimmingCharacters(in: .whitespaces).searchNormalized
+        guard query.count >= 2 else { return [] }
+        let matches = search(text)
+        let starting = matches.filter { $0.displayName.searchNormalized.hasPrefix(query) }
+        let others = matches.filter { !$0.displayName.searchNormalized.hasPrefix(query) }
+        return Array((starting + others).prefix(limit))
+    }
+
+    static func exact(_ name: String) -> CatalogItem? {
+        byKey[name.trimmingCharacters(in: .whitespaces).searchNormalized]
+    }
+
+    /// Categoria mais provável para um nome escrito à mão ("leite da serra" → Laticínios).
+    /// A primeira palavra tem de bater certo. Dos produtos com mais palavras em comum, ganha a
+    /// categoria mais frequente: "massa" é quase sempre esparguete ou penne, não massa folhada.
+    static func category(for name: String) -> ItemCategory? {
+        if let exact = exact(name) { return exact.category }
+        let query = words(name)
+        guard let first = query.first else { return nil }
+        var bestCommon = 0
+        var votes: [ItemCategory: Int] = [:]
+        for entry in index {
+            let common = entry.words.filter { $0.first == first }
+                .map { Set($0).intersection(query).count }.max() ?? 0
+            guard common > 0, common >= bestCommon else { continue }
+            if common > bestCommon { votes = [:]; bestCommon = common }
+            votes[entry.item.category, default: 0] += 1
+        }
+        let top = votes.values.max()
+        return ItemCategory.allCases.first { votes[$0] != nil && votes[$0] == top }
+    }
+
+    /// Palavras sem acentos, sem ligações e sem o "s" do plural.
+    private static func words(_ name: String) -> [String] {
+        name.searchNormalized.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+            .filter { !["de", "da", "do", "para", "em", "com", "of", "for"].contains($0) }
+            .map { $0.count > 3 && $0.hasSuffix("s") ? String($0.dropLast()) : $0 }
+    }
 
     // MARK: Helper
     private static func items(_ category: ItemCategory, _ names: String...) -> [CatalogItem] {

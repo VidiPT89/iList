@@ -1,5 +1,4 @@
 import SwiftUI
-import WidgetKit
 
 struct SettingsView: View {
     @EnvironmentObject var session: SessionViewModel
@@ -34,18 +33,8 @@ struct SettingsView: View {
             .navigationTitle("settings.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { dismiss() } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color(.systemGray5))
-                                .frame(width: 32, height: 32)
-                            Image(systemName: "xmark")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("catalog.close") { dismiss() }
                 }
             }
             .alert("settings.rename.title", isPresented: $showRename) {
@@ -217,7 +206,6 @@ struct SettingsView: View {
         return Button {
             languagePreference = code
             WidgetSnapshot.updateLanguage(code)
-            WidgetCenter.shared.reloadTimelines(ofKind: "iListWidget")
         } label: {
             Text(label)
                 .font(.subheadline.weight(.medium))

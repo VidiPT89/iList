@@ -35,13 +35,3 @@ enum InviteLink {
         return code.count == 8 ? code : nil
     }
 }
-
-/// Texto localizado segundo o idioma escolhido na app (não o do sistema).
-func L(_ key: String) -> String {
-    let lang = UserDefaults.standard.string(forKey: "languagePreference") ?? "pt-PT"
-    guard let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
-          let bundle = Bundle(path: path) else {
-        return NSLocalizedString(key, comment: "")
-    }
-    return bundle.localizedString(forKey: key, value: nil, table: nil)
-}

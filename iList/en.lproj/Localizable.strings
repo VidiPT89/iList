@@ -29,14 +29,12 @@
 
 /* Home */
 "home.empty.title" = "Empty list";
-"home.empty.subtitle" = "Tap + to add the first item";
+"home.empty.subtitle" = "Type the first item below, or open the catalog";
 "home.section.tobuy" = "To buy";
 "home.section.incart" = "In cart";
 "home.all" = "All";
-"home.syncFailed" = "No connection — changes may not have synced";
 
 /* Add Item */
-"item.new" = "New item";
 "item.product" = "Product";
 "item.product.placeholder" = "Product name";
 "item.category" = "Category";
@@ -132,6 +130,7 @@
 "settings.list.invite" = "Invite";
 "settings.list.newCode" = "Generate new code";
 "settings.list.new" = "New list";
+"settings.list.rename" = "Rename list";
 "settings.list.join" = "Join another list";
 "settings.list.leave" = "Leave list";
 "settings.list.leaveAction" = "Leave";
@@ -212,3 +211,41 @@
 /* Restock */
 "restock.title" = "Probably running low";
 "restock.every" = "usually every %d days";
+
+/* Versão 1.1 */
+"home.loading" = "Loading…";
+"home.offline" = "You're offline. This is the list saved on your phone.";
+"home.offline.pending" = "You're offline. %d changes will be sent once you're connected.";
+"home.offline.pending.one" = "You're offline. 1 change will be sent once you're connected.";
+"home.deleted" = "\"%@\" deleted";
+"action.undo" = "Undo";
+"item.edit" = "Edit";
+"unit.piece" = "pcs";
+"quickadd.placeholder" = "E.g. 2 kg potatoes, milk";
+"quickadd.already" = "Already listed: %@";
+"shopping.title" = "Store mode";
+"shopping.progress" = "%d of %d in cart";
+"shopping.done" = "Everything is in the cart!";
+"unreachable.title" = "No connection";
+"unreachable.subtitle" = "The first time on this phone, the app needs a connection to get your lists.";
+"error.rejected" = "A change was not accepted and was undone. Someone may have deleted the item, or you no longer belong to this list.";
+"trip.cartCount.one" = "1 item in cart";
+"trip.items.one" = "1 item";
+"restock.every.one" = "usually every day";
+"intent.add.title" = "Add to list";
+"intent.add.description" = "Adds one or more items to your shopping list.";
+"intent.add.items" = "Items";
+"intent.add.question" = "What do you want to add?";
+"intent.add.summary %@" = "Add %@ to the list";
+"intent.add.done" = "Added to the list: %@.";
+"intent.add.nothing" = "I didn't catch what to add.";
+"intent.noList" = "Open iList first and join a list.";
+"intent.missing.title" = "What's left to buy";
+"intent.missing.description" = "Tells you what is left on your list.";
+"intent.missing.none" = "Nothing left, everything is bought.";
+"intent.missing.some" = "Still to buy: %@.";
+"intent.bought.title" = "Mark as bought";
+"intent.bought.item" = "Item";
+"catalog.clear" = "Clear search";
+"signout.pending.title" = "Unsent changes";
+"signout.pending.message" = "This phone has changes that were not sent yet because there is no connection. If you sign out now, they are lost.";

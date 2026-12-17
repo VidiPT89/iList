@@ -2,72 +2,67 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject var session: SessionViewModel
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     let household: Household
-    @StateObject private var listVM = ListViewModel()
+    let userId: UUID
+    @ObservedObject private var listVM = ListViewModel.shared
     @StateObject private var shopVM = ShopViewModel()
     @State private var showCatalog = false
     @State private var showFinishTrip = false
     @State private var showExpenses = false
     @State private var showStores = false
-    @State private var showAddItem = false
     @State private var showSettings = false
+    @State private var showShopping = false
+    @State private var editing: ShoppingItem?
     @State private var selectedCategory: ItemCategory?
 
     private var accent: Color { session.myColor }
 
-    private var allItems: [ShoppingItem] {
-        guard let cat = selectedCategory else { return listVM.items }
+    /// Só as categorias com artigos; com uma só, o filtro não serve para nada.
+    private var categories: [ItemCategory] {
+        let used = Set(listVM.items.map(\.category))
+        return ItemCategory.allCases.filter(used.contains)
+    }
+    /// O filtro deixa de contar quando a categoria fica sem artigos.
+    private var activeCategory: ItemCategory? {
+        selectedCategory.flatMap { categories.count > 1 && categories.contains($0) ? $0 : nil }
+    }
+    private var visibleItems: [ShoppingItem] {
+        guard let cat = activeCategory else { return listVM.items }
         return listVM.items.filter { $0.category == cat }
     }
-    private var unchecked: [ShoppingItem] { allItems.filter { !$0.isChecked } }
-    private var checked:   [ShoppingItem] { allItems.filter  {  $0.isChecked } }
-    private var hasChecked: Bool { listVM.items.contains { $0.isChecked } }
-
-    /// Com uma loja escolhida, os artigos por comprar seguem a ordem dos corredores.
-    private var aisleSections: [(category: ItemCategory, items: [ShoppingItem])] {
-        guard let store = shopVM.selectedStore else { return [] }
-        return store.orderedCategories.compactMap { cat in
-            let items = unchecked.filter { $0.category == cat }
-            return items.isEmpty ? nil : (cat, items)
-        }
-    }
+    private var unchecked: [ShoppingItem] { visibleItems.filter { !$0.isChecked } }
+    private var checked:   [ShoppingItem] { visibleItems.filter  {  $0.isChecked } }
+    private var hasUnchecked: Bool { listVM.items.contains { !$0.isChecked } }
 
     private var restockSuggestions: [RestockSuggestion] {
-        guard selectedCategory == nil else { return [] }
+        guard activeCategory == nil else { return [] }
         return Restock.suggestions(from: shopVM.purchases, excluding: listVM.items)
     }
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Color(.systemGroupedBackground).ignoresSafeArea()
-
+        VStack(spacing: 0) {
+            header
+            if listVM.isOffline { offlineBanner }
+            if categories.count > 1 { categoryBar }
+            Divider()
+            itemList
+        }
+        .background(Color(.systemGroupedBackground))
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
-                header
-                if listVM.syncFailed {
-                    syncFailedBanner
-                }
-                categoryBar
-                Divider()
-
-                if listVM.isLoading && listVM.items.isEmpty {
-                    Spacer()
-                    ProgressView("A carregar…")
-                    Spacer()
-                } else if listVM.items.isEmpty {
-                    restockStrip
-                    emptyState
-                } else {
-                    itemList
-                }
+                if let deleted = listVM.lastDeleted { undoBar(deleted) }
+                QuickAddBar(listVM: listVM, history: shopVM.habits,
+                            accentColor: accent, userName: session.displayName) { showCatalog = true }
             }
-
-            addButton
+            .animation(.easeOut(duration: 0.2), value: listVM.lastDeleted)
         }
         .sheet(isPresented: $showCatalog) {
             CatalogView(listVM: listVM, accentColor: accent, userName: session.displayName)
         }
-        .sheet(isPresented: $showAddItem) {
-            AddItemView(listVM: listVM, userName: session.displayName)
+        .sheet(item: $editing) { item in
+            ItemEditorView(item: item) { listVM.update(item, to: $0) }
         }
         .sheet(isPresented: $showSettings) {
             SettingsView().environmentObject(session)
@@ -81,18 +76,28 @@ struct HomeView: View {
         .sheet(isPresented: $showStores) {
             StoresView(shopVM: shopVM, accentColor: accent)
         }
-        .alert(Text(verbatim: shopVM.errorMessage ?? ""), isPresented: Binding(
-            get: { shopVM.errorMessage != nil },
-            set: { if !$0 { shopVM.errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
+        .fullScreenCover(isPresented: $showShopping) {
+            ShoppingModeView(listVM: listVM, shopVM: shopVM, accentColor: accent).environmentObject(session)
         }
+        .messageAlert(listVM.errorMessage) { listVM.errorMessage = nil }
         .task(id: household.id) {
             selectedCategory = nil
-            async let items: Void = listVM.load(householdId: household.id)
-            async let shop: Void = shopVM.load(householdId: household.id)
+            let shopModel = shopVM
+            listVM.onRemoteChange = { [weak shopModel] in await shopModel?.refresh() }
+            async let items: Void = listVM.load(householdId: household.id, userId: userId)
+            async let shop: Void = shopVM.load(householdId: household.id, userId: userId)
             _ = await (items, shop)
         }
+        .onChange(of: scenePhase) { old, phase in
+            // Ao voltar à app, os outros podem ter mexido na lista.
+            if phase == .active, old != .active { Task { await refresh() } }
+        }
+    }
+
+    private func refresh() async {
+        async let items: Void = listVM.refresh()
+        async let shop: Void = shopVM.refresh()
+        _ = await (items, shop)
     }
 
     // MARK: Header
@@ -101,34 +106,41 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("iList")
                     .font(.system(size: 34, weight: .bold, design: .rounded))
-                HStack(spacing: 10) {
+                // Com texto muito grande não cabem lado a lado.
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
                     householdSwitcher
                     storeSwitcher
                 }
+                .lineLimit(1)
             }
 
             Spacer()
 
             HStack(spacing: 16) {
-                if hasChecked {
-                    Button { showFinishTrip = true } label: {
-                        Image(systemName: "cart.badge.checkmark")
+                if hasUnchecked {
+                    Button { showShopping = true } label: {
+                        Image(systemName: "cart.fill")
                             .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(accent)
                     }
-                    .accessibilityLabel(Text("trip.title"))
+                    .accessibilityLabel(Text("shopping.title"))
+                    .accessibilityIdentifier("shopping.open")
                 }
 
                 Button { showExpenses = true } label: {
                     Image(systemName: "eurosign.circle")
                         .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color(.secondaryLabel))
                 }
                 .accessibilityLabel(Text("expenses.title"))
 
                 Button { showSettings = true } label: {
                     avatarView(name: session.displayName, color: accent, size: 38)
                 }
+                .accessibilityLabel(Text("settings.title"))
+                .accessibilityIdentifier("settings.open")
             }
         }
         .padding(.horizontal, 20)
@@ -168,7 +180,7 @@ struct HomeView: View {
     var storeSwitcher: some View {
         Menu {
             Button {
-                shopVM.selectedStoreId = nil
+                shopVM.selectStore(nil)
             } label: {
                 if shopVM.selectedStoreId == nil {
                     Label("stores.none", systemImage: "checkmark")
@@ -178,7 +190,7 @@ struct HomeView: View {
             }
             ForEach(shopVM.stores) { store in
                 Button {
-                    shopVM.selectedStoreId = store.id
+                    shopVM.selectStore(store.id)
                 } label: {
                     if store.id == shopVM.selectedStoreId {
                         Label(store.name, systemImage: "checkmark")
@@ -211,20 +223,16 @@ struct HomeView: View {
         let suggestions = restockSuggestions
         if !suggestions.isEmpty {
             RestockStrip(suggestions: suggestions, accentColor: accent) { s in
-                Task {
-                    await listVM.addItem(name: s.name, category: s.category, quantity: nil, unit: nil,
-                                         addedByName: session.displayName)
-                }
+                listVM.add(ItemFields(name: s.name, category: s.category), addedByName: session.displayName)
             }
         }
     }
 
-    // MARK: Sync failed banner
-    var syncFailedBanner: some View {
+    // MARK: Sem ligação
+    var offlineBanner: some View {
         HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-            Text("home.syncFailed")
+            Image(systemName: "wifi.slash").foregroundStyle(.orange)
+            Text(listVM.pendingCount == 0 ? L("home.offline") : L("home.offline.pending", count: listVM.pendingCount))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()
@@ -234,16 +242,37 @@ struct HomeView: View {
         .background(Color.orange.opacity(0.12))
     }
 
+    // MARK: Repor artigo apagado
+    func undoBar(_ item: ShoppingItem) -> some View {
+        HStack {
+            Text(String(format: L("home.deleted"), item.name)).lineLimit(1)
+            Spacer()
+            Button("action.undo") { listVM.undoDelete() }
+                .fontWeight(.semibold)
+                .foregroundStyle(accent)
+                .accessibilityIdentifier("undo")
+        }
+        .font(.subheadline)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.bar)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .task(id: item.id) {
+            try? await Task.sleep(for: .seconds(5))
+            if !Task.isCancelled { listVM.dismissUndo() }
+        }
+    }
+
     // MARK: Category chips
     var categoryBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chip(label: "home.all", icon: "list.bullet", selected: selectedCategory == nil) {
+                chip(label: "home.all", icon: "list.bullet", selected: activeCategory == nil) {
                     selectedCategory = nil
                 }
-                ForEach(ItemCategory.allCases, id: \.self) { cat in
-                    chip(label: cat.localizedKey, icon: cat.icon, selected: selectedCategory == cat) {
-                        selectedCategory = (selectedCategory == cat) ? nil : cat
+                ForEach(categories, id: \.self) { cat in
+                    chip(label: cat.localizedKey, icon: cat.icon, selected: activeCategory == cat) {
+                        selectedCategory = (activeCategory == cat) ? nil : cat
                     }
                 }
             }
@@ -266,54 +295,98 @@ struct HomeView: View {
             .clipShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: Item list
     var itemList: some View {
-        ScrollView {
-            LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
-                restockStrip
+        List {
+            restockStrip
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
 
-                if shopVM.selectedStore != nil {
-                    ForEach(Array(aisleSections.enumerated()), id: \.element.category) { index, section in
-                        Section {
-                            rows(section.items)
-                        } header: {
-                            aisleHeader(section.category, step: index + 1, count: section.items.count)
-                        }
-                    }
-                } else if !unchecked.isEmpty {
+            if listVM.items.isEmpty {
+                Group {
+                    if listVM.isLoading { ProgressView("home.loading").padding(.top, 120) } else { emptyState }
+                }
+                .frame(maxWidth: .infinity)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            }
+
+            if shopVM.selectedStore != nil {
+                let aisles = unchecked.byAisle(shopVM.selectedStore)
+                ForEach(Array(aisles.enumerated()), id: \.element.category) { index, aisle in
                     Section {
-                        rows(unchecked)
+                        rows(aisle.items)
                     } header: {
-                        sectionHeader("home.section.tobuy", count: unchecked.count)
+                        aisleHeader(aisle.category, step: index + 1, count: aisle.items.count)
+                            .listRowInsets(EdgeInsets())
                     }
                 }
-
-                if !checked.isEmpty {
-                    Section {
-                        rows(checked)
-                    } header: {
-                        sectionHeader("home.section.incart", count: checked.count)
-                    }
+            } else if !unchecked.isEmpty {
+                Section {
+                    rows(unchecked)
+                } header: {
+                    sectionHeader("home.section.tobuy", count: unchecked.count)
+                        .listRowInsets(EdgeInsets())
                 }
             }
-            .padding(.bottom, 100)
+
+            if !checked.isEmpty {
+                Section {
+                    rows(checked)
+                } header: {
+                    HStack(spacing: 0) {
+                        sectionHeader("home.section.incart", count: checked.count)
+                        Button("trip.title") { showFinishTrip = true }
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(accent)
+                            .padding(.trailing, 20)
+                            .textCase(nil)
+                            .accessibilityIdentifier("trip.open")
+                    }
+                    .background(Color(.systemGroupedBackground))
+                    .listRowInsets(EdgeInsets())
+                }
+            }
         }
+        .listStyle(.plain)
+        .listSectionSpacing(0)
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.immediately)
+        .environment(\.defaultMinListRowHeight, 0)
+        .refreshable { await refresh() }
     }
 
     func rows(_ items: [ShoppingItem]) -> some View {
         ForEach(items) { item in
-            ItemRow(item: item, accentColor: accent) {
-                Task { await listVM.toggleItem(item) }
-            }
-            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                Button(role: .destructive) {
-                    Task { await listVM.deleteItem(item) }
-                } label: { Label("item.delete", systemImage: "trash") }
-            }
+            ItemRow(item: item, accentColor: accent) { toggle(item) }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color(.systemBackground))
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 56 }
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) { deleteButton(item) }
+                .swipeActions(edge: .leading) { editButton(item).tint(accent) }
+                .contextMenu {
+                    editButton(item)
+                    deleteButton(item)
+                }
+        }
+    }
 
-            Divider().padding(.leading, 58)
+    private func toggle(_ item: ShoppingItem) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation { listVM.setChecked(item.id, !item.isChecked) }
+    }
+
+    private func editButton(_ item: ShoppingItem) -> some View {
+        Button { editing = item } label: { Label("item.edit", systemImage: "pencil") }
+    }
+
+    private func deleteButton(_ item: ShoppingItem) -> some View {
+        Button(role: .destructive) { withAnimation { listVM.delete(item) } } label: {
+            Label("item.delete", systemImage: "trash")
         }
     }
 
@@ -331,10 +404,10 @@ struct HomeView: View {
                 .font(.footnote.weight(.semibold))
             Text("(\(count))")
                 .font(.footnote)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Color(.secondaryLabel))
             Spacer()
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color(.secondaryLabel))
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .background(Color(.systemGroupedBackground))
@@ -344,11 +417,11 @@ struct HomeView: View {
         HStack {
             Text(title)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color(.secondaryLabel))
                 .textCase(nil)
             Text("(\(count))")
                 .font(.footnote)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Color(.secondaryLabel))
             Spacer()
         }
         .padding(.horizontal, 20)
@@ -359,7 +432,6 @@ struct HomeView: View {
     // MARK: Empty state
     var emptyState: some View {
         VStack(spacing: 20) {
-            Spacer()
             Image(systemName: "cart")
                 .font(.system(size: 64))
                 .foregroundStyle(accent.opacity(0.35))
@@ -372,40 +444,28 @@ struct HomeView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
-            Spacer()
         }
         .padding()
+        .padding(.top, 80)
     }
+}
 
-    // MARK: FABs
-    var addButton: some View {
-        VStack(spacing: 12) {
-            // Secondary: custom item
-            Button { showAddItem = true } label: {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(accent)
-                    .frame(width: 46, height: 46)
-                    .background(Color(.systemBackground))
-                    .clipShape(Circle())
-                    .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
-            }
-            .buttonStyle(.plain)
+// MARK: - Círculo de marcar (lista e catálogo)
+struct CheckCircle: View {
+    let isOn: Bool
+    let color: Color
 
-            // Primary: catalog
-            Button { showCatalog = true } label: {
-                Image(systemName: "list.bullet.rectangle.portrait")
-                    .font(.title2.weight(.semibold))
+    var body: some View {
+        ZStack {
+            Circle().fill(isOn ? color : .clear)
+            Circle().strokeBorder(isOn ? color : Color(.systemGray3), lineWidth: 2)
+            if isOn {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 60, height: 60)
-                    .background(accent)
-                    .clipShape(Circle())
-                    .shadow(color: accent.opacity(0.45), radius: 12, y: 6)
             }
-            .buttonStyle(.plain)
         }
-        .padding(.trailing, 24)
-        .padding(.bottom, 36)
+        .frame(width: 26, height: 26)
     }
 }
 
@@ -420,28 +480,16 @@ struct ItemRow: View {
         MemberColor.color(for: item.addedBy?.uuidString ?? item.addedByName ?? "")
     }
 
+    /// A linha toda marca o artigo: na loja, com uma mão, um círculo pequeno falha-se.
     var body: some View {
-        HStack(spacing: 14) {
-            // Checkbox
-            Button(action: onToggle) {
-                ZStack {
-                    Circle()
-                        .fill(item.isChecked ? accentColor : Color.clear)
-                        .frame(width: 26, height: 26)
-                    Circle()
-                        .strokeBorder(
-                            item.isChecked ? accentColor : Color(.systemGray3),
-                            lineWidth: 2
-                        )
-                        .frame(width: 26, height: 26)
-                    if item.isChecked {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                }
-            }
+        Button(action: onToggle) { content }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(item.isChecked ? .isSelected : [])
+    }
+
+    private var content: some View {
+        HStack(spacing: 14) {
+            CheckCircle(isOn: item.isChecked, color: accentColor)
 
             // Name + meta
             VStack(alignment: .leading, spacing: 3) {
@@ -453,9 +501,9 @@ struct ItemRow: View {
                 HStack(spacing: 5) {
                     Image(systemName: item.category.icon).font(.caption2)
                     Text(item.category.localizedKey).font(.caption)
-                    if let q = item.quantity, !q.isEmpty {
+                    if let amount = item.amountText {
                         Text("·").font(.caption).foregroundStyle(.tertiary)
-                        Text(q + (item.unit.map { " \($0)" } ?? "")).font(.caption)
+                        Text(amount).font(.caption.weight(.semibold)).foregroundStyle(.primary)
                     }
                 }
                 .foregroundStyle(.secondary)
@@ -466,11 +514,11 @@ struct ItemRow: View {
             // Who added it
             if let name = item.addedByName, !name.isEmpty {
                 avatarView(name: name, color: addedByColor, size: 28)
+                    .accessibilityLabel(Text(verbatim: name))
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 13)
-        .background(Color(.systemBackground))
         .contentShape(Rectangle())
     }
 }

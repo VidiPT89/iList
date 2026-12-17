@@ -2,12 +2,15 @@ import AuthenticationServices
 import Foundation
 import Supabase
 import SwiftUI
-import WidgetKit
 
 /// Estado da conta: sessão Supabase, nome, listas a que pertence e bloqueio local.
 @MainActor
 final class SessionViewModel: ObservableObject {
-    enum Phase: Equatable { case loading, signedOut, needsName, needsHousehold, ready }
+    enum Phase: Equatable {
+        case loading, signedOut, needsName, needsHousehold, ready
+        /// Com sessão, mas sem rede e sem dados guardados para mostrar.
+        case unreachable
+    }
 
     @Published private(set) var phase: Phase = .loading
     @Published private(set) var userId: UUID?
@@ -19,6 +22,7 @@ final class SessionViewModel: ObservableObject {
     @Published var isWorking = false
     @Published var errorMessage: String?
     @Published var infoMessage: String?
+    @Published var confirmLosingChanges = false
     /// O utilizador abriu o link de recuperação: tem de escolher uma password nova.
     @Published var needsNewPassword = false
 
@@ -26,13 +30,20 @@ final class SessionViewModel: ObservableObject {
     private var pendingInviteCode: String?
     /// Nome dado pela Apple no primeiro login (só chega nesse momento, nunca mais).
     private var pendingAppleName: String?
-    private let currentHouseholdKey = "currentHouseholdId"
+    /// O servidor já respondeu nesta sessão: só assim "sem nome" ou "sem listas" é mesmo verdade.
+    private var profileLoaded = false
+    private var householdsLoaded = false
+    private let cache = LocalCache()
+    private let listVM = ListViewModel.shared
     private var supabase: SupabaseClient { SupabaseService.shared.client }
 
     var myColor: Color { MemberColor.color(for: userId?.uuidString ?? "") }
     var isOwnerOfCurrent: Bool { members.first { $0.userId == userId }?.isOwner ?? false }
 
     init() {
+        #if DEBUG
+        if AppConfig.isDemo { startDemo(); return }
+        #endif
         Task { await observeAuth() }
     }
 
@@ -44,12 +55,13 @@ final class SessionViewModel: ObservableObject {
                 if let session {
                     if session.user.id != userId { await didSignIn(session.user) }
                 } else {
-                    resetState()
+                    resetState(keepingPending: true)
                 }
             case .passwordRecovery:
                 needsNewPassword = true
             case .signedOut, .userDeleted:
-                resetState()
+                // Também acontece sem a pessoa pedir (sessão expirada ou revogada).
+                resetState(keepingPending: true)
             default:
                 break
             }
@@ -57,7 +69,15 @@ final class SessionViewModel: ObservableObject {
     }
 
     private func didSignIn(_ user: User) async {
+        // Dados (e código de bloqueio) de outra conta não podem ficar no telemóvel.
+        if let previous = ActiveAccount.userId, previous != user.id {
+            listVM.reset()
+            KeychainService.shared.deletePIN()
+            isLocked = false
+        }
         userId = user.id
+        ActiveAccount.userId = user.id
+        restoreFromCache()
         await loadProfile(user)
         if displayName.isEmpty, let name = pendingAppleName {
             await saveName(name)
@@ -71,24 +91,48 @@ final class SessionViewModel: ObservableObject {
         updatePhase()
     }
 
-    private func resetState() {
+    /// Abre logo com o que está guardado, sem esperar pela rede.
+    private func restoreFromCache() {
+        guard let userId, let saved = cache.account(user: userId) else { return }
+        displayName = saved.displayName
+        households = saved.households
+        currentHousehold = households.first { $0.id == ActiveAccount.householdId } ?? households.first
+        members = saved.members[currentHousehold?.id.uuidString ?? ""] ?? []
+        updatePhase()
+    }
+
+    private func saveToCache() {
+        guard let userId, !AppConfig.isDemo else { return }
+        var saved = cache.account(user: userId) ?? CachedAccount()
+        saved.displayName = displayName
+        saved.households = households
+        if let id = currentHousehold?.id, !members.isEmpty { saved.members[id.uuidString] = members }
+        cache.save(saved, "account", user: userId)
+    }
+
+    private func resetState(keepingPending: Bool) {
         userId = nil
+        // Fica registado de quem é a fila guardada: se entrar outra conta, é apagada.
+        if !keepingPending { ActiveAccount.userId = nil }
+        ActiveAccount.householdId = nil
+        profileLoaded = false
+        householdsLoaded = false
         displayName = ""
         households = []
         currentHousehold = nil
         members = []
         isLocked = false
         phase = .signedOut
+        listVM.reset(keepingPending: keepingPending)
         WidgetSnapshot.clear()
-        WidgetCenter.shared.reloadTimelines(ofKind: "iListWidget")
     }
 
     private func updatePhase() {
         guard userId != nil else { phase = .signedOut; return }
         if displayName.trimmingCharacters(in: .whitespaces).isEmpty {
-            phase = .needsName
+            phase = profileLoaded ? .needsName : .unreachable
         } else if currentHousehold == nil {
-            phase = .needsHousehold
+            phase = householdsLoaded ? .needsHousehold : .unreachable
         } else {
             phase = .ready
         }
@@ -96,7 +140,8 @@ final class SessionViewModel: ObservableObject {
 
     /// Recarrega listas e membros (ex.: ao voltar à app, ou depois de alguém nos adicionar).
     func refresh() async {
-        guard userId != nil else { return }
+        guard userId != nil, !AppConfig.isDemo else { return }
+        if !profileLoaded, let user = supabase.auth.currentUser { await loadProfile(user) }
         await loadHouseholds()
         updatePhase()
     }
@@ -154,16 +199,28 @@ final class SessionViewModel: ObservableObject {
         }
     }
 
+    /// Com alterações por enviar, pergunta primeiro: ao sair, perdem-se.
     func signOut() async {
-        try? await supabase.auth.signOut(scope: .local)
+        await listVM.flush(upTo: .seconds(4))
+        if listVM.pendingCount > 0 {
+            confirmLosingChanges = true
+        } else {
+            await endSession()
+        }
+    }
+
+    /// Limpa o telemóvel antes de avisar o servidor: com rede lenta, a resposta podia chegar já
+    /// depois de alguém entrar outra vez, e apagava a sessão nova.
+    func endSession() async {
         KeychainService.shared.deletePIN()
-        resetState()
+        resetState(keepingPending: false)
+        try? await supabase.auth.signOut(scope: .local)
     }
 
     func deleteAccount() async {
         await perform {
             try await self.supabase.rpc("delete_account").execute()
-            await self.signOut()
+            await self.endSession()
         }
     }
 
@@ -187,11 +244,20 @@ final class SessionViewModel: ObservableObject {
 
     // MARK: - Perfil
     private func loadProfile(_ user: User) async {
-        let profile: UserProfile? = try? await supabase
-            .from("profiles").select("id,name").eq("id", value: user.id.uuidString)
-            .single().execute().value
+        let profile: UserProfile?
+        do {
+            let rows: [UserProfile] = try await supabase
+                .from("profiles").select("id,name").eq("id", value: user.id.uuidString)
+                .execute().value
+            profile = rows.first
+            profileLoaded = true
+        } catch {
+            print("[iList] loadProfile falhou: \(error)")
+            return
+        }
         if let name = profile?.name, !name.isEmpty {
             displayName = name
+            saveToCache()
         } else if let metaName = (user.userMetadata["full_name"] ?? user.userMetadata["name"])?.stringValue,
                   !metaName.isEmpty {
             await saveName(metaName)
@@ -206,6 +272,7 @@ final class SessionViewModel: ObservableObject {
                 .upsert(UserProfile(id: uid, name: name))
                 .execute()
             self.displayName = name
+            self.saveToCache()
             if let hid = self.currentHousehold?.id { await self.loadMembers(hid) }
         }
         updatePhase()
@@ -217,20 +284,29 @@ final class SessionViewModel: ObservableObject {
             households = try await supabase
                 .from("households").select("id,name,invite_code")
                 .order("created_at").execute().value
+            householdsLoaded = true
         } catch {
             print("[iList] loadHouseholds falhou: \(error)")
+            return
         }
-        let savedId = UserDefaults.standard.string(forKey: currentHouseholdKey)
-        let chosen = households.first { $0.id.uuidString == savedId } ?? households.first
-        await select(chosen)
+        await select(households.first { $0.id == ActiveAccount.householdId } ?? households.first)
     }
 
     func select(_ household: Household?) async {
+        let changed = currentHousehold?.id != household?.id
         currentHousehold = household
-        UserDefaults.standard.set(household?.id.uuidString, forKey: currentHouseholdKey)
-        members = []
-        if let id = household?.id { await loadMembers(id) }
+        ActiveAccount.householdId = household?.id
+        if household == nil {
+            listVM.close()
+            WidgetSnapshot.clear()
+        }
+        if changed {
+            let saved = userId.flatMap { cache.account(user: $0) }
+            members = saved?.members[household?.id.uuidString ?? ""] ?? []
+        }
+        saveToCache()
         updatePhase()
+        if let id = household?.id { await loadMembers(id) }
     }
 
     func reloadMembers() async {
@@ -238,10 +314,14 @@ final class SessionViewModel: ObservableObject {
     }
 
     private func loadMembers(_ householdId: UUID) async {
+        guard !AppConfig.isDemo else { return }
         do {
-            members = try await supabase
+            let loaded: [HouseholdMember] = try await supabase
                 .rpc("household_member_list", params: ["p_household_id": householdId.uuidString])
                 .execute().value
+            guard householdId == currentHousehold?.id else { return }
+            members = loaded
+            saveToCache()
         } catch {
             print("[iList] loadMembers falhou: \(error)")
         }
@@ -257,6 +337,22 @@ final class SessionViewModel: ObservableObject {
             self.households.append(household)
             await self.select(household)
         }
+    }
+
+    func renameCurrentHousehold(_ raw: String) async {
+        let name = String(raw.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+        guard let hid = currentHousehold?.id, !name.isEmpty, name != currentHousehold?.name else { return }
+        await perform {
+            try await self.supabase.from("households").update(["name": name])
+                .eq("id", value: hid.uuidString).execute()
+            self.updateHousehold(hid) { $0.name = name }
+        }
+    }
+
+    private func updateHousehold(_ id: UUID, _ change: (inout Household) -> Void) {
+        if let i = households.firstIndex(where: { $0.id == id }) { change(&households[i]) }
+        if currentHousehold?.id == id { change(&currentHousehold!) }
+        saveToCache()
     }
 
     func join(code raw: String) async {
@@ -293,10 +389,7 @@ final class SessionViewModel: ObservableObject {
             let code: String = try await self.supabase
                 .rpc("rotate_invite_code", params: ["p_household_id": hid.uuidString])
                 .execute().value
-            self.currentHousehold?.inviteCode = code
-            if let i = self.households.firstIndex(where: { $0.id == hid }) {
-                self.households[i].inviteCode = code
-            }
+            self.updateHousehold(hid) { $0.inviteCode = code }
         }
     }
 
@@ -348,3 +441,17 @@ final class SessionViewModel: ObservableObject {
         return L("error.generic")
     }
 }
+
+#if DEBUG
+private extension SessionViewModel {
+    func startDemo() {
+        userId = DemoData.me
+        displayName = DemoData.members[0].displayName
+        households = [DemoData.household]
+        currentHousehold = DemoData.household
+        members = DemoData.members
+        isLocked = false
+        phase = .ready
+    }
+}
+#endif

@@ -12,22 +12,20 @@ struct CatalogView: View {
 
     // Filtered catalog grouped by category
     private var filtered: [ItemCategory: [CatalogItem]] {
-        let query = searchText.trimmingCharacters(in: .whitespaces).searchNormalized
-        var result: [ItemCategory: [CatalogItem]] = [:]
-        for cat in ItemCategory.allCases {
-            let items = CatalogData.all
-                .filter { $0.category == cat }
-                .filter { query.isEmpty || $0.name.searchNormalized.contains(query) }
-            if !items.isEmpty { result[cat] = items }
-        }
-        return result
+        Dictionary(grouping: CatalogData.search(searchText), by: \.category)
     }
+
+    private var isSearching: Bool { !searchText.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Ao pesquisar, os resultados aparecem sempre abertos.
+    private func isExpanded(_ cat: ItemCategory) -> Bool { isSearching || expandedCategories.contains(cat) }
 
     private var totalSelected: Int {
         listVM.items.filter { !$0.isChecked }.count
     }
 
     var body: some View {
+        let filtered = filtered
         NavigationStack {
             VStack(spacing: 0) {
                 // Search bar
@@ -38,7 +36,7 @@ struct CatalogView: View {
                 if filtered.isEmpty {
                     emptySearch
                 } else {
-                    catalogList
+                    catalogList(filtered)
                 }
             }
             .background(Color(.systemGroupedBackground))
@@ -62,15 +60,9 @@ struct CatalogView: View {
             }
             .sheet(item: $pendingItem) { item in
                 CatalogQuantitySheet(item: item, accentColor: accentColor) { qty, unit in
-                    Task {
-                        await listVM.addItem(
-                            name: item.name,
-                            category: item.category,
-                            quantity: qty,
-                            unit: unit,
-                            addedByName: userName
-                        )
-                    }
+                    listVM.add(ItemFields(name: item.displayName, category: item.category,
+                                          quantity: qty, unit: unit?.rawValue),
+                               addedByName: userName)
                 }
                 .presentationDetents([.height(360)])
                 .presentationDragIndicator(.visible)
@@ -94,6 +86,7 @@ struct CatalogView: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityLabel(Text("catalog.clear"))
             }
         }
         .padding(.horizontal, 14)
@@ -102,18 +95,20 @@ struct CatalogView: View {
     }
 
     // MARK: Main list
-    var catalogList: some View {
-        ScrollView {
+    func catalogList(_ filtered: [ItemCategory: [CatalogItem]]) -> some View {
+        let listed = Set(listVM.items.filter { !$0.isChecked }.map { Restock.key($0.name) })
+        return ScrollView {
             LazyVStack(spacing: 12, pinnedViews: .sectionHeaders) {
                 ForEach(ItemCategory.allCases, id: \.self) { cat in
                     if let catItems = filtered[cat] {
                         Section {
-                            if expandedCategories.contains(cat) {
+                            if isExpanded(cat) {
                                 VStack(spacing: 0) {
                                     ForEach(catItems) { item in
                                         CatalogRow(
                                             item: item,
-                                            isInList: isInList(item),
+                                            isInList: listed.contains(Restock.key(item.name))
+                                                || listed.contains(Restock.key(item.englishName)),
                                             accentColor: accentColor
                                         ) {
                                             toggle(item)
@@ -129,7 +124,7 @@ struct CatalogView: View {
                                 .padding(.horizontal, 16)
                             }
                         } header: {
-                            categoryHeader(cat, count: catItems.count)
+                            categoryHeader(cat)
                         }
                     }
                 }
@@ -140,7 +135,7 @@ struct CatalogView: View {
     }
 
     // MARK: Category header
-    func categoryHeader(_ cat: ItemCategory, count: Int) -> some View {
+    func categoryHeader(_ cat: ItemCategory) -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) {
                 if expandedCategories.contains(cat) {
@@ -170,12 +165,12 @@ struct CatalogView: View {
                     Text("\(inList)")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.white)
-                        .frame(width: 20, height: 20)
-                        .background(accentColor)
-                        .clipShape(Circle())
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 20, minHeight: 20)
+                        .background(accentColor, in: Capsule())
                 }
 
-                Image(systemName: expandedCategories.contains(cat)
+                Image(systemName: isExpanded(cat)
                       ? "chevron.up" : "chevron.down")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -185,6 +180,7 @@ struct CatalogView: View {
             .background(Color(.systemGroupedBackground))
         }
         .buttonStyle(.plain)
+        .disabled(isSearching)
     }
 
     // MARK: Empty search
@@ -204,16 +200,10 @@ struct CatalogView: View {
     }
 
     // MARK: Logic
-    private func isInList(_ item: CatalogItem) -> Bool {
-        listVM.items.contains {
-            $0.name.lowercased() == item.name.lowercased() && !$0.isChecked
-        }
-    }
-
     private func toggle(_ item: CatalogItem) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        if isInList(item) {
-            Task { await listVM.removeByName(item.name) }
+        if let listed = listVM.unchecked(named: [item.name, item.englishName]) {
+            listVM.delete(listed)
         } else {
             pendingItem = item   // mostra o sheet de quantidade
         }
@@ -224,13 +214,13 @@ struct CatalogView: View {
 struct CatalogQuantitySheet: View {
     let item: CatalogItem
     let accentColor: Color
-    let onAdd: (String, String?) -> Void
+    let onAdd: (String, ItemUnit?) -> Void
 
     @Environment(\.dismiss) var dismiss
     @State private var quantity = 1
-    @State private var selectedUnit = "un."
+    @State private var selectedUnit: ItemUnit?
 
-    private let units = ["un.", "kg", "g", "L", "mL", "pct.", "cx.", "dz."]
+    private let units: [ItemUnit?] = [nil] + ItemUnit.allCases
 
     var body: some View {
         VStack(spacing: 0) {
@@ -245,7 +235,7 @@ struct CatalogQuantitySheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name)
+                    Text(item.displayName)
                         .font(.headline)
                     Text(item.category.localizedKey)
                         .font(.caption)
@@ -304,7 +294,7 @@ struct CatalogQuantitySheet: View {
                             selectedUnit = unit
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         } label: {
-                            Text(unit)
+                            Text(unit?.label ?? L("unit.piece"))
                                 .font(.subheadline.weight(.semibold))
                                 .padding(.horizontal, 18)
                                 .padding(.vertical, 8)
@@ -322,8 +312,7 @@ struct CatalogQuantitySheet: View {
 
             // Add button
             Button {
-                let unit: String? = selectedUnit == "un." ? nil : selectedUnit
-                onAdd("\(quantity)", unit)
+                onAdd("\(quantity)", selectedUnit)
                 dismiss()
             } label: {
                 Text("catalog.addToList")
@@ -351,26 +340,10 @@ struct CatalogRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 14) {
-                // Checkbox
-                ZStack {
-                    Circle()
-                        .fill(isInList ? accentColor : Color.clear)
-                        .frame(width: 26, height: 26)
-                    Circle()
-                        .strokeBorder(
-                            isInList ? accentColor : Color(.systemGray3),
-                            lineWidth: 2
-                        )
-                        .frame(width: 26, height: 26)
-                    if isInList {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                }
+                CheckCircle(isOn: isInList, color: accentColor)
                 .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isInList)
 
-                Text(item.name)
+                Text(item.displayName)
                     .font(.body)
                     .foregroundStyle(isInList ? accentColor : .primary)
                     .animation(.easeInOut(duration: 0.15), value: isInList)
@@ -382,5 +355,6 @@ struct CatalogRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isInList ? .isSelected : [])
     }
 }

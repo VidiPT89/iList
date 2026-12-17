@@ -92,7 +92,7 @@ struct AppLockView: View {
                 }
             }
 
-            PINPadView(accentColor: color) { handleKey($0) }
+            PINPadView { handleKey($0) }
 
             if biometricEnabled {
                 Button {
@@ -142,6 +142,39 @@ struct AppLockView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { shake = false }
             errorMsg = L("pin.error.wrong")
             pinInput = ""
+        }
+    }
+}
+
+// MARK: - Janela do bloqueio
+/// Janela própria, por cima de tudo: dentro do ecrã principal, o bloqueio ficava por baixo das
+/// folhas abertas. Assim tapa-as sem as fechar, e o modo loja continua onde estava.
+@MainActor
+final class AppLockWindow {
+    static let shared = AppLockWindow()
+    private init() {}
+
+    private var windows: [UIWindow] = []
+
+    func update(visible: Bool, session: SessionViewModel) {
+        guard visible else {
+            windows.forEach { $0.isHidden = true }
+            windows = []
+            return
+        }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        // No iPad pode haver várias janelas da app abertas.
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes
+        where !windows.contains(where: { $0.windowScene === scene }) {
+            let window = UIWindow(windowScene: scene)
+            window.windowLevel = .alert + 1
+            window.accessibilityViewIsModal = true
+            window.rootViewController = UIHostingController(rootView: AppLockView()
+                .sessionAlerts(session)
+                .environmentObject(session)
+                .environment(\.locale, AppLanguage.locale))
+            window.makeKeyAndVisible()
+            windows.append(window)
         }
     }
 }

@@ -7,18 +7,21 @@
 ## ✨ Features
 
 - ✅ Shared shopping lists synced in real time between household members
+- ✅ Works offline: the list opens from the phone and every change is queued and sent when the connection is back
 - ✅ Accounts with Sign in with Apple, Google or email, plus in-app account deletion
 - ✅ Invite people to a list with a code or a link; owners can remove members or renew the code
 - ✅ Several lists per account (home, holidays, office…)
 - ✅ Store routes: save your supermarkets with their aisle order and the list follows your path through the store
+- ✅ Store mode: large type, progress and a screen that stays on while you shop
 - ✅ Finish shopping: the cart becomes household history, with the store, the amount and who paid
 - ✅ Restock suggestions learned from what the household buys and how often
 - ✅ Settle up: shopping costs split between list members, with who owes whom
-- ✅ Home screen widget with what's left to buy
+- ✅ Interactive Home Screen widget (check items off without opening the app) and Lock Screen widgets
+- ✅ Siri and Shortcuts: add items or hear what's left to buy
 - ✅ Optional app lock with a PIN code or Face ID / Touch ID
-- ✅ Quick-add catalog with 700+ pre-loaded everyday products across 14 categories
-- ✅ Custom item entry with category, quantity and unit
-- ✅ Swipe to delete, tap to check off, one-tap clear of checked items
+- ✅ Type to add: "2 kg potatoes, milk" becomes two items with quantity and category
+- ✅ Catalog with 700+ everyday products across 14 categories, in Portuguese and English
+- ✅ Tap to check off, swipe to edit or delete, with undo
 - ✅ See who added each item, at a glance
 - ✅ Category filters and instant, accent-insensitive search
 - ✅ Runtime language switch — Português (PT-PT) and English, independent of system locale
@@ -61,17 +64,19 @@ The publishable key is meant to ship inside the app: every table is protected by
 
 ## 📖 Usage
 
-Sign in, choose your name and create a list, or join one with an invite code. Add items from the
-quick-add catalog or type a custom one, filter by category, and check items off as they land in the
-cart. Every change syncs instantly to everyone in the list. Invite people, switch lists, change
+Sign in, choose your name and create a list, or join one with an invite code. Type items at the
+bottom of the list or pick them from the catalog, filter by category, and check them off as they land
+in the cart. Every change syncs instantly to everyone in the list. Invite people, switch lists, change
 language and appearance, turn on the app lock or delete your account from Settings.
 
 ## 🧪 Testing
 
-Build and run the `iList` scheme in Xcode (`⌘R`), or verify the project compiles via:
+Unit tests cover offline sync, the quick-add parser, restock and expenses; UI tests walk through the
+app with in-memory sample data (the `-demo` launch argument, Debug builds only), so no account or
+server is needed:
 
 ```bash
-xcodebuild -project iList.xcodeproj -scheme iList -destination 'generic/platform=iOS Simulator' build
+xcodebuild -project iList.xcodeproj -scheme iList -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 ## 📄 License

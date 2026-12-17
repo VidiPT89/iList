@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 // MARK: - Terminar compra: loja, valor e quem pagou
@@ -6,7 +7,10 @@ struct FinishTripView: View {
     @ObservedObject var shopVM: ShopViewModel
     @ObservedObject var listVM: ListViewModel
     let accentColor: Color
+    var onFinished: () -> Void = {}
     @Environment(\.dismiss) var dismiss
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("finishedTrips") private var finishedTrips = 0
 
     @State private var storeId: UUID?
     @State private var total = ""
@@ -23,7 +27,7 @@ struct FinishTripView: View {
                 Section {
                     HStack(spacing: 12) {
                         Image(systemName: "cart.fill").foregroundStyle(accentColor)
-                        Text(String(format: L("trip.cartCount"), cartCount))
+                        Text(L("trip.cartCount", count: cartCount))
                     }
                 } footer: {
                     Text("trip.hint")
@@ -63,6 +67,9 @@ struct FinishTripView: View {
                     Button("trip.finish") {
                         saving = true
                         Task {
+                            defer { saving = false }
+                            // O servidor fecha a compra com o que sabe: primeiro tem de receber tudo.
+                            guard await listVM.flush() else { shopVM.showOffline(); return }
                             let storeName = shopVM.stores.first { $0.id == storeId }?.name
                             let ok = await shopVM.finishTrip(
                                 storeName: storeName,
@@ -70,8 +77,11 @@ struct FinishTripView: View {
                                 paidBy: totalCents == nil ? nil : paidBy
                             )
                             await listVM.fetchItems()
-                            saving = false
-                            if ok { dismiss() }
+                            guard ok else { return }
+                            finishedTrips += 1
+                            if finishedTrips == 3, !AppConfig.isDemo { requestReview() }
+                            dismiss()
+                            onFinished()
                         }
                     }
                     .disabled(saving || cartCount == 0 || totalIsInvalid)
@@ -82,6 +92,7 @@ struct FinishTripView: View {
                 storeId = shopVM.selectedStoreId
                 paidBy = session.userId
             }
+            .messageAlert(shopVM.errorMessage) { shopVM.errorMessage = nil }
         }
     }
 }
@@ -101,10 +112,6 @@ struct ExpensesView: View {
     private var monthTotal: Int {
         let start = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
         return shopVM.trips.filter { $0.finishedAt >= start }.reduce(0) { $0 + ($1.totalCents ?? 0) }
-    }
-
-    private var hasOpenTrips: Bool {
-        shopVM.trips.contains { !$0.settled && $0.totalCents != nil }
     }
 
     var body: some View {
@@ -135,7 +142,7 @@ struct ExpensesView: View {
                                 }
                             }
                         }
-                        if hasOpenTrips {
+                        if !shopVM.openTrips.isEmpty {
                             Button("expenses.settle") { confirmSettle = true }
                                 .tint(accentColor)
                         }
@@ -174,6 +181,7 @@ struct ExpensesView: View {
                 Text("expenses.settle.message")
             }
             .refreshable { await shopVM.fetchTrips() }
+            .messageAlert(shopVM.errorMessage) { shopVM.errorMessage = nil }
         }
         .task { await session.reloadMembers() }
     }
@@ -188,9 +196,9 @@ struct TripRow: View {
                 Text(trip.storeName ?? L("trip.store.none"))
                     .font(.body.weight(.medium))
                 HStack(spacing: 4) {
-                    Text(trip.finishedAt.formatted(date: .abbreviated, time: .omitted))
+                    Text(trip.finishedAt.formatted(.dateTime.day().month().year().locale(AppLanguage.locale)))
                     Text("·")
-                    Text(String(format: L("trip.items"), trip.itemCount))
+                    Text(L("trip.items", count: trip.itemCount))
                     if let payer = trip.paidByName, trip.totalCents != nil {
                         Text("·")
                         Text(String(format: L("trip.paidByName"), payer))
@@ -239,7 +247,7 @@ struct RestockStrip: View {
                                     Text(s.name)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(.primary)
-                                    Text(String(format: L("restock.every"), s.everyDays))
+                                    Text(L("restock.every", count: s.everyDays))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }

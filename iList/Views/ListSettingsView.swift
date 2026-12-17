@@ -4,6 +4,8 @@ import SwiftUI
 struct ListSettingsSection: View {
     @EnvironmentObject var session: SessionViewModel
 
+    @State private var showRename = false
+    @State private var listName = ""
     @State private var showNewList = false
     @State private var newListName = ""
     @State private var showJoin = false
@@ -36,6 +38,11 @@ struct ListSettingsSection: View {
                     Divider()
                     actions
                 }
+            }
+            .alert("settings.list.rename", isPresented: $showRename) {
+                TextField("onboarding.list.namePlaceholder", text: $listName)
+                Button("action.cancel", role: .cancel) {}
+                Button("action.save") { Task { await session.renameCurrentHousehold(listName) } }
             }
             .alert("settings.list.new", isPresented: $showNewList) {
                 TextField("onboarding.list.namePlaceholder", text: $newListName)
@@ -94,6 +101,7 @@ struct ListSettingsSection: View {
                             Image(systemName: "person.badge.minus").foregroundStyle(.red)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: L("settings.list.removeAction") + " " + member.displayName))
                     }
                 }
             }
@@ -136,6 +144,14 @@ struct ListSettingsSection: View {
 
     private var actions: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if session.isOwnerOfCurrent {
+                Button {
+                    listName = session.currentHousehold?.name ?? ""
+                    showRename = true
+                } label: {
+                    Label("settings.list.rename", systemImage: "pencil")
+                }
+            }
             Button { showNewList = true } label: {
                 Label("settings.list.new", systemImage: "plus.circle")
             }

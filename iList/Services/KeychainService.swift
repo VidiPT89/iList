@@ -3,72 +3,51 @@ import Security
 
 /// Bloqueio opcional da app (PIN + Face ID / Touch ID), guardado só neste dispositivo.
 /// É uma camada extra: quem identifica a pessoa é a conta, não o PIN.
-class KeychainService {
+final class KeychainService {
     static let shared = KeychainService()
     private init() {}
 
-    private let service = "com.davidarsenio.iList"
-    private let pinAccount = "ilist_app_lock_pin"
-    private let pinLengthKey = "app_lock_pin_length"
     private let biometricKey = "app_lock_biometric_enabled"
+    private let pinQuery: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: "com.davidarsenio.iList",
+        kSecAttrAccount as String: "ilist_app_lock_pin"
+    ]
 
     // MARK: - PIN
     func savePIN(_ pin: String) {
-        guard let data = pin.data(using: .utf8) else { return }
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: pinAccount,
-            kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        ]
-        SecItemDelete(query as CFDictionary)
-        SecItemAdd(query as CFDictionary, nil)
+        SecItemDelete(pinQuery as CFDictionary)
+        var item = pinQuery
+        item[kSecValueData as String] = Data(pin.utf8)
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        SecItemAdd(item as CFDictionary, nil)
     }
 
-    func getPIN() -> String? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: pinAccount,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
+    private func readPIN() -> (status: OSStatus, pin: String?) {
+        var query = pinQuery
+        query[kSecReturnData as String] = true
         var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        return (status, (result as? Data).flatMap { String(data: $0, encoding: .utf8) })
     }
 
-    /// Desliga o bloqueio: apaga PIN, tamanho e preferência de biometria.
+    func getPIN() -> String? { readPIN().pin }
+
+    /// Vem do próprio PIN: ele sobrevive a desinstalar a app, as preferências não.
+    var pinLength: Int { getPIN()?.count ?? 6 }
+
+    /// Com o telemóvel bloqueado (a Siri pode abrir a app assim) o PIN existe mas não se consegue ler:
+    /// tem de contar como bloqueio ligado, senão a app abria depois sem o pedir.
+    var isLockEnabled: Bool { [errSecSuccess, errSecInteractionNotAllowed].contains(readPIN().status) }
+
+    /// Desliga o bloqueio: apaga o PIN e a preferência de biometria.
     func deletePIN() {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: pinAccount
-        ]
-        SecItemDelete(query as CFDictionary)
-        UserDefaults.standard.removeObject(forKey: pinLengthKey)
+        SecItemDelete(pinQuery as CFDictionary)
         setBiometricEnabled(false)
     }
 
-    var pinLength: Int {
-        let v = UserDefaults.standard.integer(forKey: pinLengthKey)
-        return v == 0 ? 6 : v
-    }
+    // MARK: - Biometria
+    var isBiometricEnabled: Bool { UserDefaults.standard.bool(forKey: biometricKey) }
 
-    func setPINLength(_ length: Int) {
-        UserDefaults.standard.set(length, forKey: pinLengthKey)
-    }
-
-    var isLockEnabled: Bool { getPIN() != nil }
-
-    // MARK: - Biometric
-    var isBiometricEnabled: Bool {
-        UserDefaults.standard.bool(forKey: biometricKey)
-    }
-
-    func setBiometricEnabled(_ enabled: Bool) {
-        UserDefaults.standard.set(enabled, forKey: biometricKey)
-    }
+    func setBiometricEnabled(_ enabled: Bool) { UserDefaults.standard.set(enabled, forKey: biometricKey) }
 }

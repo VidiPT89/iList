@@ -6,7 +6,9 @@ struct iListApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("colorSchemePreference") private var colorSchemePreference: Int = 0
     @AppStorage("languagePreference") private var languagePreference: String = "pt-PT"
-    @State private var showSplash = true
+    @State private var showSplash = !AppConfig.isDemo
+
+    init() { AppLanguage.configure() }
 
     var body: some Scene {
         WindowGroup {
@@ -17,16 +19,11 @@ struct iListApp: App {
                 } else {
                     content
                         .transition(.opacity)
-                    if session.isLocked && session.phase != .signedOut {
-                        AppLockView()
-                            .transition(.opacity)
-                    }
                 }
             }
             .environmentObject(session)
             .animation(.easeOut(duration: 0.35), value: showSplash)
             .animation(.easeOut(duration: 0.3), value: session.phase)
-            .animation(.easeOut(duration: 0.3), value: session.isLocked)
             .environment(\.locale, Locale(identifier: languagePreference))
             .onOpenURL { url in
                 Task { await session.handle(url: url) }
@@ -42,29 +39,26 @@ struct iListApp: App {
                 default: break
                 }
             }
-            .alert(Text(verbatim: session.errorMessage ?? ""), isPresented: Binding(
-                get: { session.errorMessage != nil },
-                set: { if !$0 { session.errorMessage = nil } }
-            )) {
-                Button("OK", role: .cancel) {}
-            }
-            .alert(Text(verbatim: session.infoMessage ?? ""), isPresented: Binding(
-                get: { session.infoMessage != nil && session.errorMessage == nil },
-                set: { if !$0 { session.infoMessage = nil } }
-            )) {
-                Button("OK", role: .cancel) {}
-            }
+            .sessionAlerts(session, enabled: !showsLock)
             .sheet(isPresented: $session.needsNewPassword) {
                 NewPasswordView().environmentObject(session)
             }
             .onAppear {
                 applyColorScheme(colorSchemePreference)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                AppLockWindow.shared.update(visible: showsLock, session: session)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                     showSplash = false
                 }
             }
+            .onChange(of: showsLock) { _, visible in
+                AppLockWindow.shared.update(visible: visible, session: session)
+            }
             .onChange(of: colorSchemePreference) { _, v in applyColorScheme(v) }
         }
+    }
+
+    private var showsLock: Bool {
+        session.isLocked && !showSplash && session.phase != .loading && session.phase != .signedOut
     }
 
     @ViewBuilder
@@ -76,9 +70,11 @@ struct iListApp: App {
             OnboardingNameView()
         case .needsHousehold:
             HouseholdSetupView()
+        case .unreachable:
+            UnreachableView()
         case .ready:
-            if let household = session.currentHousehold {
-                HomeView(household: household)
+            if let household = session.currentHousehold, let userId = session.userId {
+                HomeView(household: household, userId: userId)
             }
         }
     }
@@ -94,5 +90,36 @@ struct iListApp: App {
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
             .forEach { $0.overrideUserInterfaceStyle = style }
+    }
+}
+
+extension View {
+    /// Alerta só com uma mensagem e "OK". Limpa-a fora da atualização do ecrã, que é quando o
+    /// SwiftUI avisa que o alerta fechou.
+    func messageAlert(_ message: String?, enabled: Bool = true, clear: @escaping @MainActor () -> Void) -> some View {
+        alert(Text(verbatim: message ?? ""), isPresented: Binding(
+            get: { enabled && message != nil },
+            set: { shown in if !shown { Task { clear() } } }
+        )) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    /// Erros, avisos e confirmações da sessão. Com a app bloqueada, só a janela do bloqueio os mostra.
+    func sessionAlerts(_ session: SessionViewModel, enabled: Bool = true) -> some View {
+        self
+            .messageAlert(session.errorMessage, enabled: enabled) { session.errorMessage = nil }
+            .messageAlert(session.infoMessage, enabled: enabled && session.errorMessage == nil) {
+                session.infoMessage = nil
+            }
+            .alert("signout.pending.title", isPresented: Binding(
+                get: { enabled && session.confirmLosingChanges },
+                set: { shown in Task { session.confirmLosingChanges = shown } }
+            )) {
+                Button("action.cancel", role: .cancel) {}
+                Button("settings.signOut", role: .destructive) { Task { await session.endSession() } }
+            } message: {
+                Text("signout.pending.message")
+            }
     }
 }

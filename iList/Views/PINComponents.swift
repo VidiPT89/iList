@@ -21,7 +21,6 @@ struct PINDotsView: View {
 }
 
 struct PINPadView: View {
-    let accentColor: Color
     let onKey: (PINKey) -> Void
     private let rows: [[String]] = [["1","2","3"],["4","5","6"],["7","8","9"],["","0","⌫"]]
     var body: some View {
@@ -38,6 +37,7 @@ struct PINPadView: View {
                                     .foregroundStyle(.white.opacity(0.75))
                                     .frame(width: 82, height: 82)
                             }
+                            .accessibilityLabel(Text("item.delete"))
                         } else {
                             Button { onKey(.digit(label.first!)) } label: {
                                 Text(label)

@@ -97,6 +97,15 @@ enum Restock {
             .trimmingCharacters(in: .whitespaces)
     }
 
+    /// Categoria em que a casa costuma pôr cada artigo (as compras vêm da mais recente para a mais antiga).
+    static func categories(from purchases: [Purchase]) -> [String: ItemCategory] {
+        Dictionary(purchases.compactMap { p in ItemCategory(rawValue: p.category).map { (key(p.name), $0) } },
+                   uniquingKeysWith: { newest, _ in newest })
+    }
+
+    /// Depois de falhar este número de ciclos, a casa deixou de comprar o artigo: já não se sugere.
+    static let maxOverdue = 4.0
+
     /// Artigos que costumam ser comprados com regularidade e cujo intervalo habitual já passou
     /// (ou quase), sem estarem na lista. Os mais atrasados vêm primeiro.
     static func suggestions(from purchases: [Purchase], excluding current: [ShoppingItem],
@@ -118,7 +127,7 @@ enum Restock {
             let average = last.timeIntervalSince(first) / Double(dates.count - 1)
             guard average >= day else { continue }
             let overdue = now.timeIntervalSince(last) / average
-            guard overdue >= 0.85 else { continue }
+            guard overdue >= 0.85, overdue <= maxOverdue else { continue }
 
             let latest = group.max { $0.purchasedAt < $1.purchasedAt }!
             let suggestion = RestockSuggestion(
@@ -147,7 +156,11 @@ enum Expenses {
     /// Devolve o saldo de cada membro (positivo = tem a receber).
     static func balances(trips: [Trip], members: [HouseholdMember]) -> [UUID: Int] {
         guard !members.isEmpty else { return [:] }
-        let open = trips.filter { !$0.settled && $0.totalCents != nil && $0.paidBy != nil }
+        // Quem já saiu da lista não pode receber: contar a compra dele desacertava o saldo dos outros.
+        let current = Set(members.map(\.userId))
+        let open = trips.filter { trip in
+            !trip.settled && trip.totalCents != nil && trip.paidBy.map(current.contains) == true
+        }
         let total = open.reduce(0) { $0 + ($1.totalCents ?? 0) }
         let share = Double(total) / Double(members.count)
 
@@ -185,14 +198,17 @@ enum Expenses {
 
     static func format(cents: Int) -> String {
         let code = Locale.current.currency?.identifier ?? "EUR"
-        return (Double(cents) / 100).formatted(.currency(code: code))
+        return (Double(cents) / 100).formatted(.currency(code: code).locale(AppLanguage.locale))
     }
 
-    /// Lê um valor escrito pela pessoa ("23,45", "23.45", "23") em cêntimos.
+    /// Lê um valor escrito pela pessoa ("23,45", "23.45", "1.234,56") em cêntimos.
     static func cents(from text: String) -> Int? {
-        let cleaned = text.trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: ",", with: ".")
-            .filter { $0.isNumber || $0 == "." }
+        var cleaned = text.filter { $0.isNumber || $0 == "." || $0 == "," }
+        // Com os dois separadores, o último é o decimal e o outro separa os milhares.
+        if let dot = cleaned.lastIndex(of: "."), let comma = cleaned.lastIndex(of: ",") {
+            cleaned.removeAll { $0 == (dot > comma ? "," : ".") }
+        }
+        cleaned = cleaned.replacingOccurrences(of: ",", with: ".")
         guard !cleaned.isEmpty, let value = Double(cleaned), value >= 0, value <= 100_000 else { return nil }
         return Int((value * 100).rounded())
     }
